@@ -4,10 +4,10 @@
 //   pa / gu / mr / kn / ta: the reviewed translated text (dict.clips) is read by the
 //            browser's built-in speech synthesis, ONLY with a voice for that exact
 //            language. No matching voice on the device = text only (never a wrong voice).
-//            Optional upgrade path: if the build made Sarvam clips (index.json
-//            voice: "sarvam" or "gemini"), those mp3s are played instead.
-//            Gemini TTS clips are made at build time (scripts/make-gemini-audio.mjs),
-//            lazy-loaded per clip, never precached for offline.
+//            Pre-recorded clips: if the build made clips (index.json voice:
+//            "sarvam", "gemini" or "azure"), those mp3s are played instead.
+//            Regional clips are made at build time (npm run audio:regional, Azure
+//            Speech), lazy-loaded per clip, never precached for offline.
 import type { AppLang } from "./i18n";
 
 let current: HTMLAudioElement | null = null;
@@ -56,14 +56,20 @@ export async function regionalVoiceAvailable(lang: AppLang): Promise<boolean> {
   return !!pickVoice(await voices(), lang);
 }
 
-export interface RegionalVoice { texts?: Record<string, string>; mode?: "sarvam" | "gemini" | "browser" }
+/** Voice mode for a regional language, from public/i18n/index.json. "sarvam", "gemini" and "azure" are pre-recorded mp3s. */
+export type RegionalMode = "sarvam" | "gemini" | "azure" | "browser";
+export function isPrerecorded(mode: RegionalMode | undefined): boolean {
+  return mode === "sarvam" || mode === "gemini" || mode === "azure";
+}
+
+export interface RegionalVoice { texts?: Record<string, string>; mode?: RegionalMode }
 
 export async function playClip(clip: string, lang: AppLang, voice: "female" | "male", muted: boolean, regional?: RegionalVoice): Promise<void> {
   if (muted) return;
   stopClip();
   // grey_company audio still has the old wording; playback is off until it is re-recorded. The file is kept.
   if (clip === "grey_company") return;
-  if (lang === "hi" || lang === "en" || ((regional?.mode === "sarvam" || regional?.mode === "gemini") && regional.texts?.[clip])) {
+  if (lang === "hi" || lang === "en" || (isPrerecorded(regional?.mode) && regional?.texts?.[clip])) {
     try {
       current = new Audio(`/audio/${clipDir(lang, voice)}/${clip}.mp3`);
       await current.play();

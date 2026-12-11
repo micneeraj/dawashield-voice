@@ -18,7 +18,9 @@ import { spawnSync } from "node:child_process";
 const KEY = process.env.GEMINI_API_KEY;
 if (!KEY) { console.error("Set GEMINI_API_KEY in .env"); process.exit(1); }
 
-const TTS_MODELS = (process.env.TTS_MODEL || "gemini-3.8-flash-tts,gemini-3.8-flash-lite-tts,gemini-3.1-flash-tts-preview,gemini-2.5-flash-preview-tts,gemini-2.5-pro-preview-tts").split(",");
+// The -lite models read the English instruction aloud (every Kannada clip did), so they
+// are not in the default list. Regional clips now come from Sarvam (npm run audio:regional).
+const TTS_MODELS = (process.env.TTS_MODEL || "gemini-3.8-flash-tts,gemini-3.1-flash-tts-preview,gemini-2.5-flash-preview-tts,gemini-2.5-pro-preview-tts").split(",");
 // One clip per request (batched reads could not be split reliably: the model ignores
 // pause instructions). Free tier is 10 requests per model per day, so clips are made
 // most-important first and the run resumes where it stopped; the app falls back to
@@ -49,7 +51,8 @@ let ttsModel = null;
 const spent = new Set();
 async function tts(text, lang, prompt) {
   const body = {
-    contents: [{ parts: [{ text: prompt ?? `Read this aloud in ${NAMES[lang]}, slowly, warmly and clearly, for an elderly listener:\n${text}` }] }],
+    // Send only the clip text: no "Read this aloud..." wrapper, which the TTS model spoke aloud.
+    contents: [{ parts: [{ text: prompt ?? text }] }],
     generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: VOICE } } } },
   };
   let last;

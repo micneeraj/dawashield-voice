@@ -1,0 +1,117 @@
+{
+ "when": "2026-12-11T17:05:30.641Z",
+ "model": "saaras:v3",
+ "threshold": 0.8,
+ "report": {
+  "pa": {
+   "total": 26,
+   "made": 26,
+   "retry": [],
+   "medianSecPerChar": 0.0829,
+   "stt": {
+    "welcome": {
+     "sim": 0.97,
+     "leak": false
+    },
+    "red_nsq": {
+     "sim": 0.94,
+     "leak": false
+    },
+    "grey": {
+     "sim": 0.99,
+     "leak": false
+    }
+   },
+   "mean": 0.97,
+   "pass": true
+  },
+  "gu": {
+   "total": 26,
+   "made": 26,
+   "retry": [],
+   "medianSecPerChar": 0.0947,
+   "stt": {
+    "welcome": {
+     "sim": 0.82,
+     "leak": false
+    },
+    "red_nsq": {
+     "sim": 0.93,
+     "leak": false
+    },
+    "grey": {
+     "sim": 1,
+     "leak": false
+    }
+   },
+   "mean": 0.91,
+   "pass": true
+  },
+  "mr": {
+   "total": 26,
+   "made": 26,
+   "retry": [],
+   "medianSecPerChar": 0.0871,
+   "stt": {
+    "welcome": {
+     "sim": 0.82,
+     "leak": false
+    },
+    "red_nsq": {
+     "sim": 0.93,
+     "leak": false
+    },
+    "grey": {
+     "sim": 1,
+     "leak": false
+    }
+   },
+   "mean": 0.92,
+   "pass": true
+  },
+  "kn": {
+   "total": 26,
+   "made": 26,
+   "retry": [],
+   "medianSecPerChar": 0.0849,
+   "stt": {
+    "welcome": {
+     "sim": 0.81,
+     "leak": false
+    },
+    "red_nsq": {
+     "sim": 0.93,
+     "leak": false
+    },
+    "grey": {
+     "sim": 0.99,
+     "leak": false
+    }
+   },
+   "mean": 0.91,
+   "pass": true
+  },
+  "ta": {
+   "total": 26,
+   "made": 26,
+   "retry": [],
+   "medianSecPerChar": 0.0712,
+   "stt": {
+    "welcome": {
+     "sim": 0.89,
+     "leak": false
+    },
+    "red_nsq": {
+     "sim": 0.95,
+     "leak": false
+    },
+    "grey": {
+     "sim": 0.97,
+     "leak": false
+    }
+   },
+   "mean": 0.94,
+   "pass": true
+  }
+ }
+}

@@ -3,43 +3,42 @@
   "pa": {
    "available": true,
    "coverage": 1,
-   "clips": 11,
-   "voice": "gemini",
-   "ttsCheck": 0.93,
-   "ttsModel": "gemini-2.5-flash-preview-tts",
-   "ttsNote": "11 of 26 clips (most important first); remaining clips use the browser voice until the next run"
+   "clips": 26,
+   "voice": "sarvam",
+   "ttsCheck": 0.97,
+   "ttsModel": "bulbul:v4-flash"
   },
   "gu": {
    "available": true,
    "coverage": 1,
-   "clips": 0,
-   "voice": "browser",
-   "ttsCheck": null,
-   "ttsNote": "not generated yet: Gemini TTS free-tier daily quota (10 requests per model) used up; rerun npm run audio:gemini"
+   "clips": 26,
+   "voice": "sarvam",
+   "ttsCheck": 0.91,
+   "ttsModel": "bulbul:v4-flash"
   },
   "mr": {
    "available": true,
    "coverage": 1,
-   "clips": 0,
-   "voice": "browser",
-   "ttsCheck": null,
-   "ttsNote": "not generated yet: Gemini TTS free-tier daily quota (10 requests per model) used up; rerun npm run audio:gemini"
+   "clips": 26,
+   "voice": "sarvam",
+   "ttsCheck": 0.92,
+   "ttsModel": "bulbul:v4-flash"
   },
   "kn": {
    "available": true,
    "coverage": 1,
    "clips": 26,
-   "voice": "gemini",
-   "ttsCheck": 0.81,
-   "ttsModel": "gemini-3.8-flash-lite-tts"
+   "voice": "sarvam",
+   "ttsCheck": 0.91,
+   "ttsModel": "bulbul:v4-flash"
   },
   "ta": {
    "available": true,
    "coverage": 1,
-   "clips": 0,
-   "voice": "browser",
-   "ttsCheck": null,
-   "ttsNote": "not generated yet: Gemini TTS free-tier daily quota (10 requests per model) used up; rerun npm run audio:gemini"
+   "clips": 26,
+   "voice": "sarvam",
+   "ttsCheck": 0.94,
+   "ttsModel": "bulbul:v4-flash"
   }
  }
 }
