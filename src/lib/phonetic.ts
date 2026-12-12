@@ -11,6 +11,7 @@
 //      often splits one name into two words).
 import { levenshtein, nameTokens, transliterate } from "./normalize";
 import { indicToDevanagari, scriptOf } from "./indic";
+import { numbersToDigits } from "./spokenNumber";
 
 const VOWEL = /[aeiouy]/;
 
@@ -228,7 +229,6 @@ function scoreEntry(e: DictEntry, wins: Win[], total: number): number {
   return best;
 }
 
-/** Top medicine names for a (possibly garbled, possibly Devanagari) transcript. */
 /** Tamil script has no separate voiced letters (one letter for k/g, t/d, p/b),
  *  so for Tamil transcripts both sides are compared with voicing removed. */
 const devoice = (s: string) => s.replace(/g/g, "k").replace(/d/g, "t").replace(/b/g, "p").replace(/G/g, "K").replace(/D/g, "T").replace(/B/g, "P");
@@ -261,4 +261,29 @@ export function matchSpoken(text: string, dict: DictEntry[], limit = 4, min = 0.
     if (out.length >= limit) break;
   }
   return out;
+}
+
+/** The Latin words and numbers of a transcript, dropping words in other scripts. A speaker of a regional
+ *  language often says the medicine name in English ("Dolo 650"), and the recogniser then returns a
+ *  mix such as "எனக்கு Dolo 650 வேண்டும்". Empty when the transcript has no Latin letters at all. */
+export function latinPart(text: string): string {
+  const words = text.normalize("NFC").split(/\s+/).filter(Boolean);
+  if (!words.some((w) => /^[A-Za-z0-9][A-Za-z0-9\-./]*$/.test(w) && /[A-Za-z]/.test(w))) return "";
+  return words.filter((w) => /^[A-Za-z0-9][A-Za-z0-9\-./]*$/.test(w)).join(" ");
+}
+
+/** Medicine names for a regional-language transcript: the transcript as heard first. Only when that finds
+ *  nothing, the English / Latin words in it are tried the same way. Never picks one: the caller shows a list. */
+export function matchSpokenRegional(text: string, dict: DictEntry[], limit = 4): { matches: SpokenMatch[]; via: "regional" | "latin" | "none" } {
+  // Number words become digits first ("டோலோ அறுநூற்று ஐம்பது" -> "டோலோ 650"); as heard is the second try.
+  const spoken = numbersToDigits(text);
+  const first = matchSpoken(spoken, dict, limit);
+  if (first.length) return { matches: first, via: "regional" };
+  if (spoken !== text) { const asHeard = matchSpoken(text, dict, limit); if (asHeard.length) return { matches: asHeard, via: "regional" }; }
+  const latin = latinPart(spoken);
+  if (latin && latin !== spoken.trim()) {
+    const second = matchSpoken(latin, dict, limit);
+    if (second.length) return { matches: second, via: "latin" };
+  }
+  return { matches: [], via: "none" };
 }

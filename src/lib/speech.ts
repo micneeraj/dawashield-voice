@@ -1,7 +1,7 @@
 // Speech to text with the browser Web Speech API. hi-IN / en-IN, plus pa-IN,
 // gu-IN, mr-IN, kn-IN, ta-IN for the online regional languages. With the Hindi
 // language pack installed Chrome recognises Hindi on the device, offline.
-import { LANG_NAMES, type AppLang } from "./i18n";
+import { LANG_NAMES, isRegional, type AppLang } from "./i18n";
 import { voiceTrace } from "./voiceFlow";
 
 type SR = {
@@ -29,6 +29,24 @@ export const END_AFTER_ERROR_MS = 1000;
 /** After stop() was called, the longest we wait for the browser's "end" before finishing anyway.
  *  Without it a recogniser that never ends leaves the mic "on" and later taps are ignored until a page refresh. */
 export const END_AFTER_STOP_MS = 3000;
+
+/** How a voice screen starts hearing. Chrome recognition whenever the browser has it, for every language
+ *  (the regional ones use their own code: ta-IN, kn-IN, mr-IN, gu-IN, pa-IN). Recording + Gemini only
+ *  where the browser has no speech recognition at all (iPhone Safari). */
+export function initialHearing(browserHasSpeech: boolean): "browser" | "record" {
+  return browserHasSpeech ? "browser" : "record";
+}
+
+/** Chrome recognition ended without words. Should the app record and let Gemini transcribe instead?
+ *  Hindi / English: only when the browser cannot do it here (unchanged). A regional language: also when
+ *  it heard nothing or failed, since recognition for those languages is less reliable. The caller
+ *  switches to recording once and never back, so this cannot loop. Mic permission and our own aborts
+ *  never switch: recording would hit the same wall. */
+export function recordInstead(lang: AppLang, err: string): boolean {
+  if (browserFailed(err)) return true;
+  if (!isRegional(lang)) return false;
+  return err !== "not-allowed" && err !== "audio-capture" && err !== "aborted";
+}
 
 export interface Listener {
   stop(): void;

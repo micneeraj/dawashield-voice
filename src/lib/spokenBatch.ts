@@ -71,6 +71,10 @@ const LETTER_WORDS: [string, string][] = [
 const DOUBLE_WORDS = ["double", "डबल", "ਡਬਲ", "ડબલ", "ಡಬಲ್", "டபுள்"];
 
 const WORD_DIGITS = new Map(DIGIT_WORDS.map(([w, c]) => [nk(w), c]));
+/** The digit a spoken number word stands for ("six", "ஆறு", "छह" -> "6"), or undefined. Exact words only. */
+export const digitOfWord = (tok: string): string | undefined => WORD_DIGITS.get(nk(tok));
+/** Same normalisation the number words use (NFC, no nukta / joiners, lower case). */
+export const normaliseWord = nk;
 const LETTERS = new Map(LETTER_WORDS.map(([w, c]) => [nk(w), c]));
 const DOUBLE = new Set(DOUBLE_WORDS.map(nk));
 const FILLER_KEYS = new Set([...FILLER].map(nk));

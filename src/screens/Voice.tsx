@@ -5,13 +5,14 @@ import { useApp } from "../state";
 import { Button, Card, ErrorCard, Field, Page, SourceChip, Spinner, inputCls, cx } from "../components/ui";
 import { MicButton } from "../components/MicButton";
 import { BatchKeypad } from "../components/Keypad";
-import { browserFailed, listen, speechSupported as browserSpeech, type Listener } from "../lib/speech";
+import { initialHearing, listen, recordInstead, speechSupported as browserSpeech, type Listener } from "../lib/speech";
 import { record, recordingSupported, type Recording } from "../lib/recorder";
 import { transliterateName } from "../lib/indic";
 import { isRegional, type AppLang } from "../lib/i18n";
 import { candidatesFromSpeech, transcribeAudio, traceStart, traceTake, type AiStep } from "../lib/ai";
 import { transliterate } from "../lib/normalize";
-import { matchSpoken, toDevanagari } from "../lib/phonetic";
+import { matchSpoken, matchSpokenRegional, toDevanagari } from "../lib/phonetic";
+import { extractRegionalBatch } from "../lib/spokenNumber";
 import { getDictionary } from "../lib/dictionary";
 import { VOICE } from "../content/messages";
 import { speechErrorKey, type ErrorKey } from "../lib/errors";
@@ -34,11 +35,11 @@ export default function Voice() {
   const { t, lang, uiLang, regionalActive, regionalDict, go, dataset, say, afterSpeech, noteAi, online } = useApp();
   // Speech locale: the picked regional language while it is active, else Hindi / English.
   const speechLang = regionalActive ? uiLang : lang;
-  // How we hear: regional languages always record + Gemini transcript (browser
-  // recognition for them is missing on iPhone and unreliable elsewhere).
-  // Hindi / English use browser recognition, and switch to recording when it is
-  // unavailable or fails. Mic is hidden only when neither path exists.
-  const [hearing, setHearing] = useState<"browser" | "record">(isRegional(speechLang) || !browserSpeech ? "record" : "browser");
+  // How we hear: browser recognition in every language (regional ones with their own code, ta-IN etc.).
+  // It switches to recording + Gemini transcript once, and stays there, when recognition is unavailable
+  // or fails (see recordInstead). Recording is also the start where there is no browser recognition
+  // (iPhone). Mic is hidden only when neither path exists.
+  const [hearing, setHearing] = useState<"browser" | "record">(initialHearing(browserSpeech));
   const hearingRef = useRef(hearing);
   hearingRef.current = hearing;
   const speechSupported = hearing === "browser" || recordingSupported();
@@ -113,8 +114,8 @@ export default function Voice() {
       micOn.current = false;
       setListening(false);
       if (final) { if (!echoed(final)) void understand(final); }
-      else if (err && browserFailed(err) && recordingSupported()) {
-        // Browser recognition is unavailable here: record and transcribe instead.
+      else if (err && recordInstead(speechLang, err) && recordingSupported()) {
+        // Browser recognition is unavailable here (or, in a regional language, heard nothing): record and transcribe instead.
         setHearing("record");
         hearingRef.current = "record";
         void startRecording();
@@ -203,7 +204,8 @@ export default function Voice() {
     const records = dataset?.records ?? [];
     // 1. Rule-based, offline: fuzzy + phonetic match against the medicine dictionary.
     const dict = getDictionary(records);
-    const local = matchSpoken(phrase, dict, 4).map((m) => m.entry.name);
+    // A regional transcript is tried as heard, then as the English words in it ("Dolo 650"). Hindi / English as before.
+    const local = (isRegional(speechLang) ? matchSpokenRegional(phrase, dict, 4).matches : matchSpoken(phrase, dict, 4)).map((m) => m.entry.name);
     // 2. Extra, only when available: AI candidates (Nano on device, else Flash in cloud).
     let aiNames: string[] = [];
     if (!transcribed) traceStart(); // keep the transcription step in the trace
@@ -269,10 +271,12 @@ export default function Voice() {
     prompts: (): string[] => [],
     browser: (): boolean => false,
     lang: (): AppLang => "hi" as AppLang,
+    listenLang: (): AppLang => "hi" as AppLang,
   });
   bd.current = {
     onHeard: (text: string) => {
-      const sb = extractSpokenBatch(text, false);
+      // Regional languages: digits said in the language, native digits and round numbers are read too.
+      const sb = isRegional(speechLang) ? extractRegionalBatch(text) : extractSpokenBatch(text, false);
       voiceTrace("batch-extract", { text, candidate: sb.candidate, status: sb.status });
       if (sb.status === "ok" || sb.status === "ambiguous") { setBatchError(false); toConfirm(name, sb); }
       else if (sb.status === "incomplete") go({ name: "type", prefill: { name } });
@@ -281,8 +285,11 @@ export default function Voice() {
     onFail: () => setBatchError(true),
     prompts,
     // Browser recognition unless it already failed on this screen (the medicine mic then switched to recording).
-    browser: () => !isRegional(speechLang) && browserSpeech && hearingRef.current === "browser",
+    // A regional language always tries it first, in English (batch letters are read in English): the medicine
+    // mic having fallen back for ta-IN etc. says nothing about en-IN. batchMic itself falls back once, with no loop.
+    browser: () => browserSpeech && (isRegional(speechLang) || hearingRef.current === "browser"),
     lang: () => speechLang,
+    listenLang: () => (isRegional(speechLang) ? "en" : speechLang) as AppLang,
   };
   const batchCtl = useRef<BatchMic | null>(null);
   if (!batchCtl.current) {
@@ -292,10 +299,13 @@ export default function Voice() {
       stopClip,
       wait,
       now: () => Date.now(),
-      // The batch is said in the app's language (browser recognition for hi / en, record for the others).
-      listen: (onText, onEnd) => listen(bd.current.lang(), onText, onEnd),
+      // Batch letters are read in English: hi / en listen in their own language, a regional language listens in English (en-IN).
+      // Gemini, the fallback, is told the app's language.
+      listen: (onText, onEnd) => listen(bd.current.listenLang(), onText, onEnd),
       record: (onDone) => record(onDone),
-      transcribe: async (clip) => { const r = await transcribeBatch(clip, bd.current.lang()); noteAi(r.source); return r.value; },
+      // A regional batch that falls back to Gemini must not wait for ever (the medicine mic gives up after 60 s too).
+      // Hindi / English: no limit, as before.
+      transcribe: async (clip) => { const p = transcribeBatch(clip, bd.current.lang()); const r = await (isRegional(bd.current.lang()) ? withTimeout(p, 60000) : p); noteAi(r.source); return r.value; },
       prompts: () => bd.current.prompts(),
       onBusy: (b) => { setBatchListening(b); if (b) setBatchError(false); },
       onHeard: (text) => bd.current.onHeard(text),
