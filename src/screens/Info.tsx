@@ -84,7 +84,11 @@ export function About() {
                     : `${m.records.toLocaleString("en-IN")} CDSCO records, ${monthLabel(m.earliestMonth, lang)} to ${monthLabel(m.latestMonth, lang)}. Some states do not report every month.`) : "CDSCO"}
         </Item>
       </Card>
-      <p className="mt-5 text-center text-[14px] text-muted">Built by Neeraj Kumar · MIT licence · #BuildHybridAI 2026</p>
+      <div className="mt-5 flex flex-col items-center gap-1 text-center text-[14px] text-muted">
+        <span>Built by Neeraj Kumar</span>
+        <span>MIT licence</span>
+        <span>#BuildHybridAI 2026</span>
+      </div>
       <Disclaimer className="mt-3" />
     </Page>
   );

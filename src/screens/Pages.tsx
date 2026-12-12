@@ -37,7 +37,7 @@ export function Why() {
       <Card className="overflow-x-auto p-0">
         <table className="w-full min-w-[380px] text-left" data-testid="compare-table">
           <thead>
-            <tr className="border-b border-line text-[12.5px] font-bold uppercase tracking-wide text-muted">
+            <tr className="border-b border-line text-[12.5px] font-bold text-muted">
               <th className="p-3" />
               {COMPETITORS.map((c) => <th key={c} className={cx("p-2 text-center", c === "DawaShield" && "text-brand-800")}>{c}</th>)}
             </tr>
@@ -61,7 +61,7 @@ export function Why() {
 function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
     <div className="rounded-2xl bg-white p-3.5 ring-1 ring-line">
-      <p className="text-[12.5px] font-bold uppercase tracking-wide text-muted">{label}</p>
+      <p className="text-[12.5px] font-bold text-muted">{label}</p>
       <p className="num mt-0.5 text-[26px] font-bold leading-none text-brand-800">{value}</p>
       {sub && <p className="mt-1 text-[12.5px] text-muted">{sub}</p>}
     </div>
@@ -143,7 +143,7 @@ export function How() {
   const reg = ES.perLanguage.filter((s) => s.generated);
   return (
     <Page title={hi ? "यह कैसे काम करता है" : "How it works"}>
-      <section className="rounded-[28px] bg-gradient-to-br from-brand-800 to-brand-600 p-5 text-white">
+      <section className="hero-brand rounded-[28px] p-5 text-white">
         <p className="text-[14px] font-semibold text-brand-100">{hi ? "रंग AI तय नहीं करता" : "AI never decides the colour"}</p>
         <h2 className="mt-1 text-[23px] font-bold leading-tight">{hi ? "सरकारी डेटा + सादा कोड, AI सिर्फ़ मदद के लिए" : "Official data + plain code. AI only helps."}</h2>
       </section>
@@ -160,7 +160,7 @@ export function How() {
         <Stat label={hi ? "हिन्दी/अंग्रेज़ी आवाज़ top-3" : "Hindi/English voice top-3"} value={pct(ES.perLanguage[0]?.top3)} sub={`${ES.perLanguage[0]?.cases ?? 0} ${hi ? "ट्रांसक्रिप्ट" : "transcripts"}`} />
         <Stat label={hi ? "5 भाषाएँ, आवाज़ top-3" : "5 languages, voice top-3"} value={reg.length ? pct(reg.reduce((n, s) => n + s.top3, 0) / reg.length) : "—"} sub={hi ? "बनाए गए ट्रांसक्रिप्ट" : "generated transcripts"} />
       </div>
-      <button onClick={() => go({ name: "transparency" })} className="mt-2 px-1 text-[15px] font-semibold text-brand-800 underline underline-offset-4">{hi ? "सारे आँकड़े और सीमाएँ देखें" : "See all numbers and limits"}</button>
+      <button onClick={() => go({ name: "transparency" })} className="mt-2 flex min-h-12 items-center px-1 text-[15px] font-semibold text-brand-800 underline underline-offset-4">{hi ? "सारे आँकड़े और सीमाएँ देखें" : "See all numbers and limits"}</button>
 
       <h3 className="mb-2 mt-6 px-1 text-[19px] font-bold">{hi ? "एक जाँच के कदम" : "One check, step by step"}</h3>
       <Card className="p-5">
@@ -226,11 +226,11 @@ export function Transparency() {
       <Card className="mt-2 overflow-x-auto p-0">
         <table className="w-full min-w-[340px] text-center text-[14px]" data-testid="confusion-table">
           <caption className="px-3 pt-3 text-left text-[13px] font-semibold text-muted">{hi ? "पंक्ति = अपेक्षित, कॉलम = ऐप ने दिखाया" : "Rows = expected, columns = what the app showed"}</caption>
-          <thead><tr className="text-[12px] font-bold uppercase text-muted"><th className="p-2" />{LEVELS.map((l) => <th key={l} className="p-2">{head[l]}</th>)}</tr></thead>
+          <thead><tr className="text-[12px] font-bold text-muted"><th className="p-2" />{LEVELS.map((l) => <th key={l} className="p-2">{head[l]}</th>)}</tr></thead>
           <tbody>
             {LEVELS.map((e) => (
               <tr key={e} className="border-t border-line/60">
-                <th className="p-2 text-left text-[12.5px] font-bold uppercase text-muted">{head[e]}</th>
+                <th className="p-2 text-left text-[12.5px] font-bold text-muted">{head[e]}</th>
                 {LEVELS.map((g) => <td key={g} className={cx("num p-2", e === g ? "font-bold text-brand-800" : EM.confusion[e]?.[g] ? "font-bold text-red-ink" : "text-muted")}>{EM.confusion[e]?.[g] ?? 0}</td>)}
               </tr>
             ))}
@@ -242,11 +242,11 @@ export function Transparency() {
       <h3 className="mb-2 mt-6 px-1 text-[19px] font-bold">{hi ? "आवाज़ से नाम पहचानना" : "Voice: medicine name"}</h3>
       <Card className="overflow-x-auto p-0">
         <table className="w-full text-left text-[14.5px]" data-testid="speech-table">
-          <thead><tr className="text-[12px] font-bold uppercase text-muted"><th className="p-3">{hi ? "भाषा" : "Language"}</th><th className="p-2">Top-1</th><th className="p-2">Top-3</th><th className="p-2">{hi ? "केस" : "Cases"}</th></tr></thead>
+          <thead><tr className="text-[12px] font-bold text-muted"><th className="p-3">{hi ? "भाषा" : "Language"}</th><th className="p-2">Top-1</th><th className="p-2">Top-3</th><th className="p-2">{hi ? "केस" : "Cases"}</th></tr></thead>
           <tbody>
             {ES.perLanguage.map((s) => (
               <tr key={s.lang} className="border-t border-line/60">
-                <td className="p-3 font-semibold">{s.label}{s.generated && <span className="ml-1.5 rounded-full bg-grey-soft px-2 py-0.5 text-[11px] font-bold uppercase text-grey-ink">{hi ? "बनाए गए" : "generated"}</span>}</td>
+                <td className="p-3 font-semibold">{s.label}{s.generated && <span className="ml-1.5 rounded-full bg-grey-soft px-2 py-0.5 text-[11px] font-bold text-grey-ink">{hi ? "बनाए गए" : "generated"}</span>}</td>
                 <td className="num p-2">{pct(s.top1)}</td><td className="num p-2 font-bold">{pct(s.top3)}</td><td className="num p-2">{s.cases}</td>
               </tr>
             ))}

@@ -335,7 +335,7 @@ export default function Voice() {
               {offlineVoice && <Card className="px-5 py-4 text-center text-[18px] font-medium text-ink" data-testid="voice-offline">{t("voiceOffline")}</Card>}
               {transcript && (
                 <Card className="px-5 py-4 text-center">
-                  <p className="text-[14px] font-semibold uppercase tracking-wide text-muted">{t("youSaid")}</p>
+                  <p className="text-[14px] font-semibold text-muted">{t("youSaid")}</p>
                   <p className="mt-1 text-[22px] font-medium text-ink" data-testid="transcript">“{transcript}”</p>
                 </Card>
               )}
@@ -357,7 +357,7 @@ export default function Voice() {
         {step === "think" && (
           <motion.div key="think" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
             <Card className="mt-2 px-5 py-4 text-center">
-              <p className="text-[14px] font-semibold uppercase tracking-wide text-muted">{t("youSaid")}</p>
+              <p className="text-[14px] font-semibold text-muted">{t("youSaid")}</p>
               <p className="mt-1 text-[22px] font-medium">“{transcript}”</p>
             </Card>
             <Spinner label={t("thinking")} />
@@ -398,7 +398,7 @@ export default function Voice() {
             <Card className="flex items-center gap-3 px-4 py-3">
               <span className="grid h-11 w-11 place-items-center rounded-2xl bg-brand-50 text-brand-700"><Pill size={22} /></span>
               <span className="flex-1">
-                <span className="block text-[14px] font-semibold uppercase tracking-wide text-muted">{t("understood")}</span>
+                <span className="block text-[14px] font-semibold text-muted">{t("understood")}</span>
                 <span className="block text-[24px] font-bold leading-tight">{name}</span>
               </span>
               <button className="tap rounded-2xl px-3 text-[15px] font-semibold text-brand-700 hover:bg-brand-50" onClick={() => setStep("pick")}>{lang === "hi" ? "बदलें" : "Change"}</button>
@@ -438,7 +438,7 @@ export default function Voice() {
               <Button type="submit" full className="mt-4" icon={<Search size={22} />} disabled={!batch.trim()}>{t("check")}</Button>
               <div className="mt-3 grid grid-cols-2 gap-3">
                 <Button type="button" variant="secondary" icon={<Camera size={22} />} onClick={() => go({ name: "photo", prefill: { name } })}>{t("photo")}</Button>
-                <Button type="button" variant="ghost" onClick={() => runCheck({ name, ...spoken() })}>{lang === "hi" ? "बैच नहीं मिल रहा" : "Can't find batch"}</Button>
+                <Button type="button" variant="secondary" icon={<Grid3x3 size={22} />} onClick={() => setKeypad(true)} data-testid="cant-find-batch">{lang === "hi" ? "बैच नहीं मिल रहा" : "Can't find batch"}</Button>
               </div>
             </form>
           </motion.div>

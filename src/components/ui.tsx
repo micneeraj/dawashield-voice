@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 import { useEffect, useState, type ButtonHTMLAttributes, type HTMLAttributes, type ReactNode } from "react";
-import { AlertOctagon, AlertTriangle, ArrowLeft, Camera, Cloud, ImageUp, Info, Keyboard, RotateCcw, ScanSearch, ShieldCheck, Smartphone } from "lucide-react";
+import { AlertOctagon, AlertTriangle, ArrowLeft, Camera, ChevronDown, Cloud, ImageUp, Info, Keyboard, RotateCcw, ScanSearch, ShieldCheck, Smartphone } from "lucide-react";
 import { useApp } from "../state";
 import { DISCLAIMER, ERRORS, RECOVERY_LABEL } from "../content/messages";
 import { STATUS_LABEL, offlineFacts, statusKind } from "../lib/status";
@@ -59,7 +59,7 @@ export function Page({ title, children, onBack }: { title?: string; children: Re
           <button
             onClick={onBack ?? back}
             aria-label={t("back")}
-            className="tap grid w-14 place-items-center rounded-2xl text-brand-800 hover:bg-brand-50 -ml-2"
+            className="tap grid w-14 shrink-0 place-items-center rounded-2xl text-brand-800 hover:bg-brand-50 -ml-2"
           >
             <ArrowLeft size={26} />
           </button>
@@ -175,7 +175,7 @@ export function StatusPill() {
       title={tip}
       aria-expanded={open}
       className={cx(
-        "inline-flex items-center gap-1.5 rounded-full py-1 pl-2 pr-3 text-[13px] font-semibold ring-1",
+        "inline-flex min-h-12 items-center gap-1.5 rounded-full py-2 pl-3 pr-4 text-[15px] font-semibold ring-1",
         kind === "cloud" ? "bg-accent-soft text-brand-900 ring-brand-300" : "bg-brand-50 text-brand-800 ring-brand-200",
       )}
       role="status"
@@ -195,6 +195,19 @@ export function StatusPill() {
       </span>
     )}
     </span>
+  );
+}
+
+/** Labelled, closed-by-default section for secondary detail. Native details: keyboard and screen-reader safe. */
+export function Collapse({ title, children, testId }: { title: string; children: ReactNode; testId?: string }) {
+  return (
+    <details className="group mt-4 overflow-hidden rounded-card border border-line bg-white shadow-soft" data-testid={testId}>
+      <summary className="tap flex cursor-pointer list-none items-center gap-2.5 px-5 py-3 text-[18px] font-bold text-ink [&::-webkit-details-marker]:hidden">
+        <span className="flex-1">{title}</span>
+        <ChevronDown size={22} className="shrink-0 text-muted transition-transform group-open:rotate-180" aria-hidden />
+      </summary>
+      <div className="border-t border-line/70 px-5 pb-5 pt-4">{children}</div>
+    </details>
   );
 }
 

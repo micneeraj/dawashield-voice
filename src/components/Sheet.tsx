@@ -1,8 +1,10 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { X } from "lucide-react";
 import { useEffect, type ReactNode } from "react";
+import { useApp } from "../state";
 
 export function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
+  const { lang } = useApp();
   useEffect(() => {
     if (!open) return;
     const k = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -24,7 +26,7 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
             <div className="mx-auto mb-2 h-1.5 w-12 rounded-full bg-line sm:hidden" />
             <div className="mb-4 flex items-center justify-between">
               <h2 className="text-[22px] font-bold">{title}</h2>
-              <button onClick={onClose} className="grid h-12 w-12 place-items-center rounded-2xl hover:bg-brand-50" aria-label="Close"><X /></button>
+              <button onClick={onClose} className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl hover:bg-brand-50" aria-label={lang === "hi" ? "बंद करें" : "Close"}><X /></button>
             </div>
             {children}
           </motion.div>

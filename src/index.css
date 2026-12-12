@@ -59,7 +59,8 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 html[lang="hi"] body, html[lang="mr"] body { font-family: var(--font-hi); font-size: 19px; }
-h1, h2, h3 { font-weight: 700; letter-spacing: -0.01em; }
+h1, h2, h3 { font-weight: 700; letter-spacing: -0.01em; text-wrap: balance; }
+::selection { background: var(--accent-soft); color: var(--text); }
 
 @media (min-width: 640px) {
   body {
@@ -70,8 +71,17 @@ h1, h2, h3 { font-weight: 700; letter-spacing: -0.01em; }
   }
 }
 
-:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 12px; }
+/* Visible focus on every interactive element (keyboard, switch access, assistive tech). */
+:focus-visible { outline: 3px solid var(--accent-strong); outline-offset: 3px; border-radius: 12px; }
 button { cursor: pointer; }
+
+/* Readability floor (UI audit #4): no text under 18px on any screen. Every small size
+   used in the app is lifted here, so one rule covers all screens and languages. */
+[class~="text-[11px]"], [class~="text-[12px]"], [class~="text-[12.5px]"], [class~="text-[13px]"],
+[class~="text-[13.5px]"], [class~="text-[14px]"], [class~="text-[14.5px]"], [class~="text-[15px]"],
+[class~="text-[15.5px]"], [class~="text-[16px]"], [class~="text-[17px]"], [class~="text-[17.5px]"] {
+  font-size: 18px !important;
+}
 input, textarea, select { font: inherit; }
 
 .tap { min-height: 56px; }
@@ -98,6 +108,7 @@ button, a, input, select, textarea { transition: background-color var(--dur) var
 
 /* Indigo hero with a very faint geometric pattern. */
 .hero-brand {
+  color: var(--bg);
   background-color: var(--brand);
   background-image:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 44 44'%3E%3Cpath d='M22 2 40 12v20L22 42 4 32V12Z' fill='none' stroke='white' stroke-opacity='.07' stroke-width='1'/%3E%3C/svg%3E"),
@@ -107,15 +118,15 @@ button, a, input, select, textarea { transition: background-color var(--dur) var
 
 /* Mic: gentle violet glow while listening. */
 @keyframes mic-glow {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(139, 92, 246, .45), var(--shadow-accent); }
-  50% { box-shadow: 0 0 0 18px rgba(139, 92, 246, 0), var(--shadow-accent); }
+  0%, 100% { box-shadow: 0 0 0 0 var(--accent-glow), var(--shadow-accent); }
+  50% { box-shadow: 0 0 0 18px var(--accent-glow-0), var(--shadow-accent); }
 }
 .mic-glow { animation: mic-glow 1.6s ease-in-out infinite; }
 
 /* Skeleton loaders. */
 @keyframes shimmer { 100% { transform: translateX(100%); } }
 .skeleton { position: relative; overflow: hidden; background: var(--accent-soft); border-radius: 12px; }
-.skeleton::after { content: ""; position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(90deg, transparent, rgba(255,255,255,.7), transparent); animation: shimmer 1.4s infinite; }
+.skeleton::after { content: ""; position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(90deg, transparent, var(--glint), transparent); animation: shimmer 1.4s infinite; }
 
 
 @media (prefers-reduced-motion: reduce) {

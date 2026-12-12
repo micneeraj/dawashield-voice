@@ -211,7 +211,7 @@ export default function Photo() {
 
           {spoken && (
             <div className="rounded-3xl bg-white p-4 ring-1 ring-line" data-testid="spoken-transcript">
-              <p className="text-[14px] font-semibold uppercase tracking-wide text-muted">{YOU_SAID[lang]}</p>
+              <p className="text-[14px] font-semibold text-muted">{YOU_SAID[lang]}</p>
               <p className="mt-1 text-[20px] font-medium text-ink" translate="no">“{spoken.transcript}”</p>
               <p className="mt-2 text-[15px] text-muted">{HEARD_BATCH[lang]}</p>
             </div>

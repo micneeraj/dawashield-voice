@@ -19,7 +19,7 @@ export function DemoButtons({ compact, className }: { compact?: boolean; classNa
     <section className={cx("rounded-3xl border border-dashed border-brand-300 bg-white/70 p-4", className)} data-testid="demo">
       <p className="flex items-center gap-2 text-[16px] font-bold text-brand-800">
         <FlaskConical size={19} aria-hidden /> {TXT.title[lang]}
-        <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[12px] font-bold uppercase tracking-wide">Demo</span>
+        <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[12px] font-bold">Demo</span>
       </p>
       {!compact && <p className="mt-0.5 text-[14px] text-muted">{TXT.sub[lang]}</p>}
       <div className="mt-3 grid grid-cols-3 gap-2">

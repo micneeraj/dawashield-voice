@@ -13,7 +13,7 @@
 
   /* Surfaces and text */
   --bg: #FAFAFC;           /* pearl */
-  --card: #FFFFFF;
+  --card: #FEFDFF;         /* a hair of violet, never pure white */
   --border: #E7E5F0;
   --text: #1A1A2E;         /* 16.9:1 on pearl */
   --text-muted: #5B5B76;   /* 6.4:1 on pearl, 6.6:1 on white */
@@ -53,6 +53,11 @@
   --desk-glow-1: #E4E0FA;
   --desk-glow-2: #EEEAF8;
   --desk-bg: #ECEAF5;
+
+  /* Motion glows, written once here (used by index.css). */
+  --accent-glow: rgba(139, 92, 246, .45);
+  --accent-glow-0: rgba(139, 92, 246, 0);
+  --glint: rgba(255, 255, 255, .7);
 
   --radius-card: 20px;
   --ease: cubic-bezier(.2, .7, .3, 1);

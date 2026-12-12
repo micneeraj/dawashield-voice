@@ -54,7 +54,7 @@ const KINDS: { k: WrongKind; t: Record<Lang, string> }[] = [
 export function DataFreshness({ meta, className }: { meta?: DatasetMeta | null; className?: string }) {
   const { lang } = useApp();
   const tile = "rounded-2xl bg-white px-3.5 py-2.5 ring-1 ring-line";
-  const label = "text-[12.5px] font-bold uppercase tracking-wide text-muted";
+  const label = "text-[12.5px] font-bold text-muted";
   const value = "text-[17px] font-bold text-ink";
   return (
     <div className={cx("grid grid-cols-1 gap-2 sm:grid-cols-3", className)} data-testid="data-upto">
@@ -222,7 +222,7 @@ export function WrongResultSheet({ open, onClose, check }: { open: boolean; onCl
 
 export function DemoBadge() {
   const { lang } = useApp();
-  return <p className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-red-soft px-3 py-1 text-[13px] font-bold uppercase tracking-wide text-red-ink" data-testid="demo-badge">{L.demo[lang]}</p>;
+  return <p className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-red-soft px-3 py-1 text-[13px] font-bold text-red-ink" data-testid="demo-badge">{L.demo[lang]}</p>;
 }
 
 export { L as RESULT_EXTRA_TEXT };

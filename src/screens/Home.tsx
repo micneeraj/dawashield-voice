@@ -73,7 +73,7 @@ export default function Home() {
             <Download size={17} aria-hidden /> {lang === "hi" ? "सरकारी सूची फ़ोन में सहेज रहे हैं (एक बार)" : "Saving the official list to this phone (once)"}
             <span className="num ml-auto">{(download.loaded / 1e6).toFixed(1)} / {(download.total / 1e6).toFixed(1)} MB</span>
           </p>
-          <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-brand-50"><div className="h-full rounded-full bg-brand-600 transition-all" style={{ width: `${Math.min(100, (download.loaded / download.total) * 100)}%` }} /></div>
+          <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-brand-50"><div className="h-full w-full origin-left rounded-full bg-brand-600 transition-transform" style={{ transform: `scaleX(${Math.min(1, download.loaded / download.total)})` }} /></div>
         </div>
       )}
 

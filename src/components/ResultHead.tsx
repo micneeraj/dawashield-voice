@@ -31,8 +31,8 @@ export function FreshnessLine({ className }: { className?: string }) {
   const next = nextUpdateExpected(dataMeta?.latestMonth);
   return (
     <div className={cx("flex flex-wrap gap-x-4 gap-y-1 text-[14.5px] font-semibold text-ink/80", className)} data-testid="result-freshness">
-      <span className="inline-flex items-center gap-1.5"><Database size={15} aria-hidden /> {L.upTo[lang]}: <b className="text-ink" data-testid="result-upto">{monthLabel(dataMeta?.latestMonth, lang)}</b></span>
-      {next && <span className="inline-flex items-center gap-1.5"><CalendarClock size={15} aria-hidden /> {L.next[lang]}: <b className="text-ink" data-testid="result-next">{dateLabel(next.toISOString(), lang)}</b></span>}
+      <span className="flex items-start gap-1.5"><Database size={17} className="mt-1 shrink-0" aria-hidden /> <span>{L.upTo[lang]}: <b className="text-ink" data-testid="result-upto">{monthLabel(dataMeta?.latestMonth, lang)}</b></span></span>
+      {next && <span className="flex items-start gap-1.5"><CalendarClock size={17} className="mt-1 shrink-0" aria-hidden /> <span>{L.next[lang]}: <b className="text-ink" data-testid="result-next">{dateLabel(next.toISOString(), lang)}</b></span></span>}
     </div>
   );
 }
@@ -66,14 +66,14 @@ export function ResultHeadline({ check }: { check: CheckState }) {
         <span className={cx("grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-white shadow-soft", s.ink)}>
           <Icon size={30} strokeWidth={2.2} aria-hidden />
         </span>
-        <span className={cx("text-[15px] font-bold uppercase tracking-[0.08em]", s.ink)} data-testid="result-word">{msg.word[lang]}</span>
+        <span className={cx("text-[15px] font-bold", s.ink)} data-testid="result-word">{msg.word[lang]}</span>
       </div>
-      <h2 className="mt-4 text-[25px] font-bold leading-tight text-ink" data-testid={level === "RED" ? "red-exact" : "result-title"}>{title}</h2>
+      <h2 className="mt-4 text-[28px] font-bold leading-tight text-ink" data-testid={level === "RED" ? "red-exact" : "result-title"}>{title}</h2>
       <FreshnessLine className="mt-2" />
 
       {type && top && (
         <div className={cx("mt-3 rounded-2xl px-4 py-3", top.type === "SPURIOUS" ? "bg-red-ink text-white" : "bg-white/80 text-ink")} data-testid="red-type" data-type={top.type}>
-          <p className="text-[13px] font-bold uppercase tracking-[0.08em] opacity-80">{L.type[lang]}</p>
+          <p className="text-[13px] font-bold opacity-80">{L.type[lang]}</p>
           <p className="text-[19px] font-bold leading-snug">{type.label[lang]}</p>
           <p className="mt-0.5 text-[16px] leading-snug">{type.line[lang]}</p>
           {type.extra && <p className="mt-2 flex items-start gap-2 text-[17px] font-bold leading-snug" data-testid="spurious-extra"><ShieldAlert size={20} className="mt-0.5 shrink-0" aria-hidden /> {type.extra[lang]}</p>}
@@ -102,7 +102,7 @@ export function WhatToDo({ check }: { check: CheckState }) {
   const s = LEVEL_STYLE[result.level];
   return (
     <Card className={cx("mt-4 border-2 p-5", s.line)} data-testid="what-to-do" data-action={k}>
-      <h3 className="flex items-center gap-2 text-[17px] font-bold uppercase tracking-[0.06em] text-muted"><Hand size={20} aria-hidden /> {L.todo[lang]}</h3>
+      <h3 className="flex items-center gap-2 text-[17px] font-bold text-muted"><Hand size={20} aria-hidden /> {L.todo[lang]}</h3>
       <p className="mt-2 text-[26px] font-bold leading-snug text-ink">{ACTION[k][lang]}</p>
     </Card>
   );
@@ -121,7 +121,7 @@ export function OtherMedicineDetails({ check }: { check: CheckState }) {
       </button>
       {open && (
         <div className="mt-2" data-testid="other-medicine-record">
-          <p className="mb-2 text-[14px] font-bold uppercase tracking-wide text-muted">{L.otherMed[lang]}</p>
+          <p className="mb-2 text-[14px] font-bold text-muted">{L.otherMed[lang]}</p>
           <RecordCard r={r} />
         </div>
       )}

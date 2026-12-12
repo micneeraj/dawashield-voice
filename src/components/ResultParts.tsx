@@ -167,17 +167,17 @@ export function RedFacts({ r }: { r: AlertRecord }) {
     <Card className="mt-4 overflow-hidden" >
       <dl className="space-y-4 p-5" data-testid="red-facts">
         <div>
-          <dt className="text-[13px] font-bold uppercase tracking-[0.08em] text-muted">{L.reason[lang]}</dt>
+          <dt className="text-[13px] font-bold text-muted">{L.reason[lang]}</dt>
           <dd className="mt-1 text-[20px] font-bold leading-snug text-ink">{r.reason}</dd>
         </div>
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <dt className="text-[13px] font-bold uppercase tracking-[0.08em] text-muted">{L.lab[lang]}</dt>
+            <dt className="text-[13px] font-bold text-muted">{L.lab[lang]}</dt>
             <dd className="mt-1 text-[19px] font-bold leading-snug text-ink">{r.lab}</dd>
             {r.reportingSource && <dd className="text-[14px] text-muted">{r.reportingSource}</dd>}
           </div>
           <div>
-            <dt className="text-[13px] font-bold uppercase tracking-[0.08em] text-muted">{L.month[lang]}</dt>
+            <dt className="text-[13px] font-bold text-muted">{L.month[lang]}</dt>
             <dd className="mt-1 text-[19px] font-bold leading-snug text-ink">{monthLabel(r.month, lang)}</dd>
           </div>
         </div>
@@ -189,11 +189,11 @@ export function RedFacts({ r }: { r: AlertRecord }) {
         <ListedNote r={r} />
         <div className="grid grid-cols-2 gap-4 border-t border-line/70 pt-4 text-[16px]">
           <div>
-            <dt className="text-[13px] font-semibold uppercase tracking-wide text-muted">{L.maker[lang]}</dt>
+            <dt className="text-[13px] font-semibold text-muted">{L.maker[lang]}</dt>
             <dd className="mt-0.5 font-semibold text-ink">{r.manufacturerName || r.manufacturer}</dd>
           </div>
           <div>
-            <dt className="text-[13px] font-semibold uppercase tracking-wide text-muted">{L.type[lang]}</dt>
+            <dt className="text-[13px] font-semibold text-muted">{L.type[lang]}</dt>
             <dd className={cx("mt-0.5 font-semibold", r.type === "SPURIOUS" ? "text-red-ink" : "text-ink")}>{r.type === "SPURIOUS" ? L.spurious[lang] : L.nsq[lang]}</dd>
           </div>
         </div>
@@ -217,7 +217,7 @@ const STATUS_ICON: Record<RowStatus, { icon: typeof Check; cls: string }> = {
 /** "Why this result?" — plain code, on every result. */
 export function WhyPanel({ check }: { check: CheckState }) {
   const { lang, dataset } = useApp();
-  const [open, setOpen] = useState(check.result.level === "RED" || check.result.level === "AMBER");
+  const [open, setOpen] = useState(false);
   const w = explainResult(check.input, check.result, dataset?.meta);
   const fieldLabel = { name: L.name, batch: L.batch, manufacturer: L.manufacturer };
 
@@ -236,7 +236,7 @@ export function WhyPanel({ check }: { check: CheckState }) {
           {(w.level === "RED" || w.level === "AMBER") && (
             <table className="w-full table-fixed border-separate border-spacing-y-1.5 text-left">
               <thead>
-                <tr className="text-[12.5px] font-bold uppercase tracking-wide text-muted">
+                <tr className="text-[12.5px] font-bold text-muted">
                   <th className="w-[24%] pb-1" />
                   <th className="pb-1">{L.yours[lang]}</th>
                   <th className="pb-1">{L.record[lang]}</th>
@@ -270,9 +270,9 @@ export function WhyPanel({ check }: { check: CheckState }) {
           )}
           {w.level === "GREY" && (
             <div className="space-y-3 text-[16px]">
-              <p className="text-[15px] font-bold uppercase tracking-wide text-muted">{L.searched[lang]}</p>
+              <p className="text-[15px] font-bold text-muted">{L.searched[lang]}</p>
               <p><b className="text-[22px]">{w.search.records.toLocaleString("en-IN")}</b> {L.recordsN[lang]}</p>
-              <p><span className="text-muted">{L.months[lang]}:</span> <b>{monthLabel(w.search.from, lang)} – {monthLabel(w.search.to, lang)}</b></p>
+              <p><span className="text-muted">{L.months[lang]}:</span> <b>{monthLabel(w.search.from, lang)} {lang === "hi" ? "से" : "to"} {monthLabel(w.search.to, lang)}</b></p>
               <div>
                 <p className="text-muted">{L.states[lang]} ({w.search.statesMissing.length}):</p>
                 <p className="mt-1 text-[14.5px] leading-relaxed text-ink/85">{w.search.statesMissing.join(", ") || L.none[lang]}</p>

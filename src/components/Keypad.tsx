@@ -28,7 +28,7 @@ export function BatchKeypad({ open, value, onClose, onDone }: { open: boolean; v
     <Sheet open={open} onClose={onClose} title={TXT.title[lang]}>
       <p className="mb-3 text-[15px] text-muted">{TXT.hint[lang]}</p>
       <div className="num mb-3 flex min-h-[68px] items-center justify-center rounded-2xl border-2 border-brand-300 bg-white px-4 text-[32px] font-bold tracking-[0.12em] text-ink" data-testid="keypad-display" aria-live="polite">
-        {v || <span className="text-muted/50">—</span>}
+        {v || <span className="block h-1 w-14 rounded-full bg-line" aria-hidden />}
       </div>
       <div className="mb-3 grid grid-cols-2 gap-2" role="tablist">
         {([false, true] as const).map((isAbc) => (
@@ -47,7 +47,7 @@ export function BatchKeypad({ open, value, onClose, onDone }: { open: boolean; v
       </div>
       <div className="mt-3 grid grid-cols-3 gap-2">
         <button onClick={() => setV("")} className="min-h-14 rounded-2xl bg-grey-soft text-[16px] font-semibold text-grey-ink">{TXT.clear[lang]}</button>
-        <button onClick={() => setV((x) => x.slice(0, -1))} aria-label="Backspace" className="grid min-h-14 place-items-center rounded-2xl bg-grey-soft text-grey-ink"><Delete size={26} /></button>
+        <button onClick={() => setV((x) => x.slice(0, -1))} aria-label={lang === "hi" ? "आखिरी अक्षर मिटाएँ" : "Delete last character"} className="grid min-h-14 place-items-center rounded-2xl bg-grey-soft text-grey-ink"><Delete size={26} /></button>
         <button onClick={() => { onDone(v); onClose(); }} className="inline-flex min-h-14 items-center justify-center gap-1.5 rounded-2xl bg-brand-700 text-[18px] font-bold text-white" data-testid="keypad-done">
           <Check size={22} /> {TXT.done[lang]}
         </button>

@@ -52,10 +52,10 @@ export default function Settings() {
       <CloudKeyNote hi={lang === "hi"} />
       {/* Dataset box */}
       <Card className="overflow-hidden" >
-        <div className="flex items-center gap-3 hero-brand px-5 py-4 text-white">
-          <Database size={24} />
-          <span className="whitespace-nowrap text-[19px] font-bold">{t("dataset")}</span>
-          <span className={cx("ml-auto inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-[13px] font-semibold", dataset ? "bg-white/15" : "bg-white/25")}>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 hero-brand px-5 py-4 text-white">
+          <Database size={24} className="shrink-0" />
+          <span className="text-[20px] font-bold">{t("dataset")}</span>
+          <span className={cx("ml-auto inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[13px] font-semibold", dataset ? "bg-white/15" : "bg-white/25")}>
             {dataset ? <><CheckCircle2 size={15} /> {t("availableOffline")}</> : t("notOffline")}
           </span>
         </div>
@@ -70,7 +70,7 @@ export default function Settings() {
               ...(m.lastChecked ? [[lang === "hi" ? "आख़िरी जाँच" : "Last checked", m.lastChecked]] : []),
             ].map(([k, v]) => (
               <div key={k} className="bg-white px-4 py-3">
-                <dt className="text-[13px] font-semibold uppercase tracking-wide text-muted">{k}</dt>
+                <dt className="text-[13px] font-semibold text-muted">{k}</dt>
                 <dd className="num text-[17px] font-semibold">{v}</dd>
               </div>
             ))}

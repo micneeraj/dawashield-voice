@@ -10,7 +10,7 @@ function Row({ label, value, big, mono }: { label: string; value?: string; big?:
   if (!value) return null;
   return (
     <div className="border-t border-line/70 py-3 first:border-t-0 first:pt-0">
-      <dt className="text-[14px] font-semibold uppercase tracking-wide text-muted">{label}</dt>
+      <dt className="text-[14px] font-semibold text-muted">{label}</dt>
       <dd translate="no" className={cx("mt-0.5 text-ink", big ? "text-[22px] font-bold" : "text-[17px]", mono && "num")}>{value}</dd>
     </div>
   );

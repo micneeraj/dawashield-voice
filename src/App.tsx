@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { AnimatePresence } from "framer-motion";
+import { AnimatePresence, MotionConfig } from "framer-motion";
 import { Home as HomeIcon, Package, Settings as SettingsIcon, Users, Volume2, VolumeX } from "lucide-react";
 import { useApp, type Screen } from "./state";
 import { StatusPill, cx } from "./components/ui";
@@ -24,11 +24,11 @@ function Header() {
   return (
     <header className="sticky top-0 z-20 border-b border-line/60 bg-paper/90 px-4 pb-2.5 pt-[max(14px,env(safe-area-inset-top))] backdrop-blur-md">
      <div className="flex items-center gap-2">
-      <button onClick={() => go({ name: "home" })} className="flex min-h-14 items-center gap-2.5 rounded-2xl pr-2" aria-label={t("home")}>
+      <button onClick={() => go({ name: "home" })} className="flex min-h-14 min-w-0 flex-1 items-center gap-2.5 rounded-2xl pr-2" aria-label={t("home")}>
         <LogoMark size={38} />
-        <span className="flex flex-col items-start leading-none">
-          <span className="text-[19px] font-bold tracking-tight text-brand-900">{lang === "hi" ? "दवा कवच" : "DawaShield"}</span>
-          <span className="mt-1 text-[12px] font-medium text-brand-600">{lang === "hi" ? "सरकारी चेतावनी जाँच" : "CDSCO alert check"}</span>
+        <span className="flex min-w-0 flex-col items-start text-left leading-tight">
+          <span className="text-[20px] font-bold tracking-tight text-brand-900">{lang === "hi" ? "दवा कवच" : "DawaShield"}</span>
+          <span className="text-[12px] font-medium text-brand-600">{lang === "hi" ? "सरकारी चेतावनी जाँच" : "CDSCO alert check"}</span>
         </span>
       </button>
       <div className="ml-auto flex items-center gap-1.5">
@@ -68,7 +68,7 @@ function BottomNav() {
                 onClick={() => go(name === "home" ? { name: "home" } : ({ name } as Screen))}
                 aria-current={active ? "page" : undefined}
                 className={cx(
-                  "flex min-h-14 w-full flex-col items-center justify-center gap-0.5 rounded-2xl text-[13px] font-semibold transition",
+                  "flex min-h-14 w-full min-w-0 flex-col items-center justify-center gap-0.5 rounded-2xl px-0.5 text-center text-[13px] font-semibold leading-tight [overflow-wrap:anywhere] transition",
                   active ? "text-brand-700" : "text-muted hover:text-brand-700",
                 )}
               >
@@ -113,7 +113,10 @@ function DesktopAside() {
       )}
       {dataMeta && (
         <p className="mt-3 inline-flex rounded-2xl bg-white px-4 py-3 text-[15px] font-semibold text-brand-900 shadow-soft ring-1 ring-line">
-          {dataMeta.records.toLocaleString("en-IN")} {hi ? "सरकारी रिकॉर्ड" : "official records"} · {dataMeta.earliestMonth} → {dataMeta.latestMonth}
+          <span className="flex flex-col gap-0.5">
+            <span>{dataMeta.records.toLocaleString("en-IN")} {hi ? "सरकारी रिकॉर्ड" : "official records"}</span>
+            <span className="num font-medium text-muted">{dataMeta.earliestMonth} → {dataMeta.latestMonth}</span>
+          </span>
         </p>
       )}
     </aside>
@@ -156,6 +159,7 @@ export default function App() {
   const [firstRun, doneFirstRun] = useFirstRun();
   const [welcome, doneWelcome] = useWelcome();
   return (
+    <MotionConfig reducedMotion="user">
     <div className="min-h-dvh sm:flex sm:items-center sm:justify-center sm:gap-16 sm:py-8">
       <DesktopAside />
       {/* On wide screens the app sits in a phone-width frame. */}
@@ -164,7 +168,7 @@ export default function App() {
           <Header />
           <RegionalFallbackBanner />
           <RegionalNoVoiceNote />
-          <main className="flex-1">
+          <main className="flex-1 pb-[calc(env(safe-area-inset-bottom)+24px)]">
             <AnimatePresence mode="wait">
               <CurrentScreen />
             </AnimatePresence>
@@ -175,5 +179,6 @@ export default function App() {
       {welcome ? <Welcome onDone={doneWelcome} /> : firstRun && <FirstRun onDone={doneFirstRun} />}
       <TranslationLayer />
     </div>
+    </MotionConfig>
   );
 }

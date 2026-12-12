@@ -27,7 +27,7 @@ export function LanguageTiles({ onPicked }: { onPicked?: () => void }) {
   const tiles = languageTiles(regionalAvailable);
   return (
     <div className="grid grid-cols-2 gap-2.5" role="radiogroup" aria-label={TXT.pick[lang]} data-testid="lang-picker">
-      {tiles.map((t) => {
+      {tiles.map((t, idx) => {
         const on = uiLang === t.lang;
         const active = t.active || on; // a language picked earlier stays selectable offline
         return (
@@ -37,10 +37,12 @@ export function LanguageTiles({ onPicked }: { onPicked?: () => void }) {
               "relative flex min-h-[84px] flex-col items-start justify-center rounded-[20px] border-2 px-4 py-3 text-left",
               on ? "border-accent bg-accent-soft text-brand-900 shadow-soft" : "border-line bg-white text-ink hover:border-brand-300",
               !active && "cursor-not-allowed border-dashed bg-paper hover:border-line",
+              // An odd count leaves one tile alone in the last row: that tile spans both columns.
+              tiles.length % 2 === 1 && idx === tiles.length - 1 && "col-span-2",
             )}>
             <span className={cx("text-[24px] font-bold leading-tight", !active && "text-muted")}>{t.native}</span>
-            <span className="mt-1 inline-flex items-center gap-1 text-[13px] font-semibold text-muted">
-              {t.note === "offline" ? <><WifiOff size={13} aria-hidden /> {TXT.offline[lang]}</> : t.note === "online" ? <><Globe size={13} aria-hidden /> {TXT.online[lang]}</> : <><Globe size={13} aria-hidden /> {TXT.soon[lang]}</>}
+            <span className="mt-1 flex items-start gap-1.5 text-[13px] font-semibold leading-snug text-muted">
+              {t.note === "offline" ? <><WifiOff size={16} className="mt-1 shrink-0" aria-hidden /> <span>{TXT.offline[lang]}</span></> : t.note === "online" ? <><Globe size={16} className="mt-1 shrink-0" aria-hidden /> <span>{TXT.online[lang]}</span></> : <><Globe size={16} className="mt-1 shrink-0" aria-hidden /> <span>{TXT.soon[lang]}</span></>}
             </span>
             {on && <span className="absolute right-3 top-3 grid h-7 w-7 place-items-center rounded-full bg-accent-strong text-white"><Check size={16} aria-hidden /></span>}
           </button>
@@ -78,11 +80,14 @@ export function Welcome({ onDone }: { onDone: () => void }) {
           <LogoMark size={64} />
         </motion.div>
         <h1 id="welcome-title" className="mt-5 text-[34px] font-bold leading-tight"><span lang="hi">नमस्ते</span> <span className="opacity-60">/</span> Welcome</h1>
-        <p className="mt-1 text-[17px] text-white/85"><span lang="hi">दवा कवच</span> · DawaShield</p>
+        <p className="mt-2 flex flex-col items-center gap-0.5 text-[18px] text-white/90"><span lang="hi" className="font-semibold">दवा कवच</span><span>DawaShield</span></p>
       </div>
       <div className="mx-auto -mt-5 max-w-[440px] px-4 pb-10">
         <div className="rounded-[24px] bg-white p-4 shadow-lift ring-1 ring-line">
-          <h2 className="mb-3 text-[19px] font-bold text-ink">{lang === "hi" ? "अपनी भाषा चुनें · Choose language" : "Choose your language · भाषा चुनें"}</h2>
+          <h2 className="mb-3 text-[20px] font-bold text-ink">
+            {lang === "hi" ? "अपनी भाषा चुनें" : "Choose your language"}
+            <span className="block text-[18px] font-semibold text-muted">{lang === "hi" ? "Choose language" : "भाषा चुनें"}</span>
+          </h2>
           <LanguageTiles />
           <p className="mt-3 text-[14px] text-muted">{TXT.change[lang]}</p>
         </div>

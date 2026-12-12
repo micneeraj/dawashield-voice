@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { BellRing, ChevronDown, Flag, MessageCircle, PackagePlus, RotateCcw, Send, Sparkles, Check } from "lucide-react";
 import type { ChatSession } from "firebase/ai";
 import { useApp } from "../state";
-import { Button, Card, Disclaimer, ErrorCard, Page, SourceChip, Spinner, cx, inputCls } from "../components/ui";
+import { Button, Card, Collapse, Disclaimer, ErrorCard, Page, SourceChip, Spinner, cx, inputCls } from "../components/ui";
 import { InfoToolNote, OtherMedicineDetails, ResultHeadline, UnreadableActions, WhatToDo } from "../components/ResultHead";
 import { recordsAreThisMedicine } from "../lib/match";
 import { transliterateName } from "../lib/indic";
@@ -59,23 +59,21 @@ export default function Result() {
       {greyNote && <OtherMedicineDetails check={check} />}
       {level === "GREY" && <GreyNextSteps saved={saved} onSave={() => void quickSave(check, dataset?.meta.version ?? "").then(onSaved)} onReport={() => go({ name: "report" })} />}
       {justSaved && <PushOffer className="mt-4" />}
-      {level !== "UNREADABLE" && <WhyPanel check={check} />}
-      {level !== "UNREADABLE" && <HowMade check={check} />}
 
       {/* What was checked: big text, never spoken. */}
       <Card className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 p-5">
         <div className="col-span-2">
-          <p className="text-[14px] font-semibold uppercase tracking-wide text-muted">{t("medicineName")}</p>
+          <p className="text-[14px] font-semibold text-muted">{t("medicineName")}</p>
           <p className="text-[24px] font-bold leading-tight" translate="no">{input.name || "—"}</p>
           {regionalActive && isRegional(uiLang) && input.name && <p className="text-[17px] font-medium text-brand-800" lang={uiLang} translate="no" data-testid="name-translit">{transliterateName(input.name, uiLang)}</p>}
         </div>
         <div>
-          <p className="text-[14px] font-semibold uppercase tracking-wide text-muted">{t("batchNo")}</p>
+          <p className="text-[14px] font-semibold text-muted">{t("batchNo")}</p>
           <p className="num text-[24px] font-bold" data-testid="checked-batch" translate="no">{input.batch || "—"}</p>
         </div>
         {input.expiry && exp && (
           <div>
-            <p className="text-[14px] font-semibold uppercase tracking-wide text-muted">{t("expiry")}</p>
+            <p className="text-[14px] font-semibold text-muted">{t("expiry")}</p>
             <p className="text-[18px] font-semibold">{formatExpiry(input.expiry, lang)}</p>
             <ExpiryBadge status={exp} />
           </div>
@@ -103,14 +101,12 @@ export default function Result() {
         </Button>
         <Button variant="ghost" icon={<RotateCcw size={21} />} onClick={() => go({ name: "home" })}>{t("checkAnother")}</Button>
         {input.expiry && <CalendarButton className="col-span-2" name={input.name || input.batch || ""} expiry={input.expiry} who={input.who} />}
-        <Button variant="ghost" className="col-span-2 text-[16px]" icon={<Flag size={19} />} onClick={() => setWrongOpen(true)} data-testid="wrong-result">
-          {lang === "hi" ? "गलत नतीजा? बताइए" : "Report a wrong result"}
-        </Button>
       </div>
 
-      {/* The official records */}
+      {/* Secondary detail, all collapsed: the official record and the AI explanation. */}
       {thisMed && result.records.length > 0 && (
-        <section className="mt-6">
+        <Collapse title={lang === "hi" ? "आधिकारिक रिकॉर्ड और AI व्याख्या" : "Official record and AI explanation"} testId="record-details">
+        <section>
           <h3 className="mb-3 text-[20px] font-bold">{t("officialRecord")}</h3>
           <div className="space-y-3">
             {records.map((r, i) => (
@@ -126,9 +122,19 @@ export default function Result() {
             </Button>
           )}
         </section>
+        </Collapse>
       )}
 
+      {level !== "UNREADABLE" && <WhyPanel check={check} />}
+      {level !== "UNREADABLE" && <HowMade check={check} />}
       {level !== "UNREADABLE" && <SourceBlock check={check} />}
+
+      <Collapse title={lang === "hi" ? "गलत नतीजा लगे तो" : "Think this result is wrong?"} testId="wrong-details">
+        <Button variant="secondary" full icon={<Flag size={21} />} onClick={() => setWrongOpen(true)} data-testid="wrong-result">
+          {lang === "hi" ? "गलत नतीजा? बताइए" : "Report a wrong result"}
+        </Button>
+      </Collapse>
+
       <InfoToolNote className="mt-4" />
       {!online && <p className="mt-3 text-center text-[15px] font-semibold text-brand-800">{t("offline")}</p>}
       <Disclaimer className="mt-3" />
@@ -309,7 +315,7 @@ function FamilySheet({ open, onClose, onSent }: { open: boolean; onClose: () => 
 
   return (
     <Sheet open={open} onClose={onClose} title={t("alertFamily")}>
-      <p className="mb-2 flex items-center gap-1.5 text-[14px] font-bold uppercase tracking-wide text-muted" data-testid="family-preview-label">
+      <p className="mb-2 flex items-center gap-1.5 text-[14px] font-bold text-muted" data-testid="family-preview-label">
         {lang === "hi" ? "बिल्कुल यही संदेश भेजा जाएगा" : "Exactly this message will be shared"}
       </p>
       <pre className="mb-4 whitespace-pre-wrap [overflow-wrap:anywhere] rounded-2xl bg-white p-4 font-sans text-[15px] leading-snug text-ink shadow-soft" data-testid="family-msg">{text}</pre>
