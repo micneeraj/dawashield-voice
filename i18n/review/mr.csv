@@ -604,3 +604,10 @@ Your son or daughter can get an alert if a saved medicine is flagged,जतन �
 [voice:grey] Grey. No official alert for this exact batch. This does not prove the medicine is safe. Official alerts can be delayed.,करडा. या बॅचसाठी सरकारी इशारा नाही. यावरून औषध सुरक्षित आहे हे सिद्ध होत नाही. सरकारी इशारे उशिरा येऊ शकतात.,Grey. No official alert for this exact batch. This does not prove the medicine is safe. Official alerts can come late.,0.91,true,true,ok,voice/manual
 [voice:grey_company] Grey. No official alert for this exact batch. This company has a different medicine on the list. Your medicine is not affected.,करडा. या बॅचसाठी सरकारी इशारा नाही. या कंपनीचे एक वेगळे औषध यादीत आहे. तुमच्या औषधावर परिणाम नाही.,Grey. No official alert for this exact batch. This company has a different medicine in the list. Your medicine is not affected.,1,true,true,ok,voice/manual
 "[voice:unreadable] We couldn't read the strip clearly enough to check it. We won't guess. Type the batch number on the keypad, or take a closer photo in good light.","तपासणी करता येईल इतकी स्पष्ट पट्टी आम्हाला वाचता आली नाही. आम्ही अंदाज करणार नाही. कीपॅडवर बॅच नंबर लिहा, किंवा चांगल्या प्रकाशात जवळून फोटो घ्या.","We couldn't read the strip clearly enough to check it. We won't guess. Type the batch number on the keypad, or take a closer photo in good light.",1,true,true,ok,voice/manual
+Check without batch,बॅचशिवाय तपासा,Check without batch,1,true,false,ok,manual
+Delete last character,शेवटचे अक्षर पुसा,Erase the last letter,0.33,true,false,ok,manual
+Official record and AI explanation,सरकारी नोंद आणि AI स्पष्टीकरण,Government record and AI explanation,0.8,true,false,ok,manual
+Think this result is wrong?,हा निकाल चुकीचा वाटतो का?,Does this result seem wrong?,0.6,true,false,ok,manual
+Choose your language,तुमची भाषा निवडा,Choose your language,1,true,false,ok,manual
+MIT licence,एमआयटी परवाना,MIT licence,1,true,false,ok,manual
+Coming soon (online),लवकरच (ऑनलाइन),Soon (online),0.67,true,false,ok,manual

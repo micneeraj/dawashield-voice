@@ -59,7 +59,7 @@ function BottomNav() {
   const { screen, go, t } = useApp();
   return (
     <nav className="sticky bottom-0 z-20 border-t border-line bg-white/95 px-2 pb-[max(8px,env(safe-area-inset-bottom))] pt-1.5 backdrop-blur-md" aria-label="Main">
-      <ul className="grid grid-cols-4">
+      <ul className="grid grid-cols-[repeat(4,minmax(min-content,1fr))] gap-x-1">
         {TABS.map(({ name, icon: Icon, key }) => {
           const active = screen.name === name;
           return (
@@ -68,7 +68,7 @@ function BottomNav() {
                 onClick={() => go(name === "home" ? { name: "home" } : ({ name } as Screen))}
                 aria-current={active ? "page" : undefined}
                 className={cx(
-                  "flex min-h-14 w-full min-w-0 flex-col items-center justify-center gap-0.5 rounded-2xl px-0.5 text-center text-[13px] font-semibold leading-tight [overflow-wrap:anywhere] transition",
+                  "flex min-h-14 w-full flex-col items-center justify-center gap-0.5 rounded-2xl px-0.5 text-center font-semibold nav-label transition",
                   active ? "text-brand-700" : "text-muted hover:text-brand-700",
                 )}
               >

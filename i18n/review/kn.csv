@@ -604,3 +604,10 @@ Your son or daughter can get an alert if a saved medicine is flagged,ಉಳಿ�
 [voice:grey] Grey. No official alert for this exact batch. This does not prove the medicine is safe. Official alerts can be delayed.,ಬೂದು. ಈ ಬ್ಯಾಚ್‌ಗೆ ಸರ್ಕಾರಿ ಎಚ್ಚರಿಕೆ ಇಲ್ಲ. ಇದು ಔಷಧ ಸುರಕ್ಷಿತ ಎಂದು ಸಾಬೀತುಪಡಿಸುವುದಿಲ್ಲ. ಸರ್ಕಾರಿ ಎಚ್ಚರಿಕೆಗಳು ತಡವಾಗಿ ಬರಬಹುದು.,Grey. No official alert for this exact batch. This does not prove the medicine is safe. Official alerts can come late.,0.91,true,true,ok,voice/manual
 [voice:grey_company] Grey. No official alert for this exact batch. This company has a different medicine on the list. Your medicine is not affected.,ಬೂದು. ಈ ಬ್ಯಾಚ್‌ಗೆ ಸರ್ಕಾರಿ ಎಚ್ಚರಿಕೆ ಇಲ್ಲ. ಈ ಕಂಪನಿಯ ಬೇರೊಂದು ಔಷಧ ಪಟ್ಟಿಯಲ್ಲಿದೆ. ನಿಮ್ಮ ಔಷಧದ ಮೇಲೆ ಪರಿಣಾಮವಿಲ್ಲ.,Grey. No official alert for this exact batch. This company has a different medicine in the list. Your medicine is not affected.,1,true,true,ok,voice/manual
 "[voice:unreadable] We couldn't read the strip clearly enough to check it. We won't guess. Type the batch number on the keypad, or take a closer photo in good light.","ಪರಿಶೀಲಿಸುವಷ್ಟು ಸ್ಪಷ್ಟವಾಗಿ ನಮಗೆ ಪಟ್ಟಿಯನ್ನು ಓದಲು ಆಗಲಿಲ್ಲ. ನಾವು ಊಹಿಸುವುದಿಲ್ಲ. ಕೀಪ್ಯಾಡ್‌ನಲ್ಲಿ ಬ್ಯಾಚ್ ಸಂಖ್ಯೆ ಟೈಪ್ ಮಾಡಿ, ಅಥವಾ ಉತ್ತಮ ಬೆಳಕಿನಲ್ಲಿ ಹತ್ತಿರದ ಫೋಟೋ ತೆಗೆಯಿರಿ.","We couldn't read the strip clearly enough to check it. We won't guess. Type the batch number on the keypad, or take a closer photo in good light.",1,true,true,ok,voice/manual
+Check without batch,ಬ್ಯಾಚ್ ಇಲ್ಲದೆ ಪರಿಶೀಲಿಸಿ,Check without batch,1,true,false,ok,manual
+Delete last character,ಕೊನೆಯ ಅಕ್ಷರ ಅಳಿಸಿ,Delete the last letter,0.67,true,false,ok,manual
+Official record and AI explanation,ಸರ್ಕಾರಿ ದಾಖಲೆ ಮತ್ತು AI ವಿವರಣೆ,Government record and AI explanation,0.8,true,false,ok,manual
+Think this result is wrong?,ಈ ಫಲಿತಾಂಶ ತಪ್ಪು ಎನಿಸುತ್ತದೆಯೇ?,Does this result seem wrong?,0.6,true,false,ok,manual
+Choose your language,ನಿಮ್ಮ ಭಾಷೆ ಆಯ್ಕೆಮಾಡಿ,Choose your language,1,true,false,ok,manual
+MIT licence,ಎಮ್.ಐ.ಟಿ ಪರವಾನಗಿ,MIT licence,1,true,false,ok,manual
+Coming soon (online),ಶೀಘ್ರದಲ್ಲೇ (ಆನ್‌ಲೈನ್),Soon (online),0.67,true,false,ok,manual

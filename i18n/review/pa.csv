@@ -610,3 +610,10 @@ Your son or daughter can get an alert if a saved medicine is flagged,ਜੇ ਸ�
 [voice:grey] Grey. No official alert for this exact batch. This does not prove the medicine is safe. Official alerts can be delayed.,ਸਲੇਟੀ। ਇਸ ਬੈਚ ਲਈ ਕੋਈ ਸਰਕਾਰੀ ਚੇਤਾਵਨੀ ਨਹੀਂ। ਇਸ ਨਾਲ ਇਹ ਸਾਬਤ ਨਹੀਂ ਹੁੰਦਾ ਕਿ ਦਵਾਈ ਸੁਰੱਖਿਅਤ ਹੈ। ਸਰਕਾਰੀ ਚੇਤਾਵਨੀਆਂ ਦੇਰ ਨਾਲ ਆ ਸਕਦੀਆਂ ਹਨ।,Grey. No official alert for this exact batch. This does not prove that the medicine is safe. Official alerts can come late.,0.91,true,true,ok,voice/manual
 [voice:grey_company] Grey. No official alert for this exact batch. This company has a different medicine on the list. Your medicine is not affected.,ਸਲੇਟੀ। ਇਸ ਬੈਚ ਲਈ ਕੋਈ ਸਰਕਾਰੀ ਚੇਤਾਵਨੀ ਨਹੀਂ। ਇਸ ਕੰਪਨੀ ਦੀ ਇੱਕ ਹੋਰ ਦਵਾਈ ਸੂਚੀ ਵਿੱਚ ਹੈ। ਤੁਹਾਡੀ ਦਵਾਈ ਪ੍ਰਭਾਵਿਤ ਨਹੀਂ ਹੈ।,Grey. No official alert for this exact batch. Another medicine of this company is in the list. Your medicine is not affected.,0.92,true,true,ok,voice/manual
 "[voice:unreadable] We couldn't read the strip clearly enough to check it. We won't guess. Type the batch number on the keypad, or take a closer photo in good light.","ਅਸੀਂ ਪੱਤਾ ਇੰਨਾ ਸਾਫ਼ ਨਹੀਂ ਪੜ੍ਹ ਸਕੇ ਕਿ ਜਾਂਚ ਕਰ ਸਕੀਏ। ਅਸੀਂ ਅੰਦਾਜ਼ਾ ਨਹੀਂ ਲਗਾਵਾਂਗੇ। ਕੀਪੈਡ 'ਤੇ ਬੈਚ ਨੰਬਰ ਲਿਖੋ, ਜਾਂ ਚੰਗੀ ਰੋਸ਼ਨੀ ਵਿੱਚ ਨੇੜੇ ਤੋਂ ਫ਼ੋਟੋ ਲਓ।","We could not read the strip clearly enough to check it. We won't guess. Type the batch number on the keypad, or take a closer photo in good light.",1,true,true,ok,voice/manual
+Check without batch,ਬੈਚ ਤੋਂ ਬਿਨਾਂ ਚੈੱਕ ਕਰੋ,Check without batch,1,true,false,ok,manual
+Delete last character,ਆਖਰੀ ਅੱਖਰ ਮਿਟਾਓ,Delete the last letter,0.67,true,false,ok,manual
+Official record and AI explanation,ਅਧਿਕਾਰਤ ਰਿਕਾਰਡ ਅਤੇ AI ਵਿਆਖਿਆ,Official record and AI explanation,1,true,false,ok,manual
+Think this result is wrong?,ਕੀ ਇਹ ਨਤੀਜਾ ਗਲਤ ਲੱਗਦਾ ਹੈ?,Does this result seem wrong?,0.6,true,false,ok,manual
+Choose your language,ਆਪਣੀ ਭਾਸ਼ਾ ਚੁਣੋ,Choose your language,1,true,false,ok,manual
+MIT licence,MIT ਲਾਇਸੈਂਸ,MIT licence,1,true,false,ok,manual
+Coming soon (online),ਜਲਦੀ ਆ ਰਿਹਾ ਹੈ (ਆਨਲਾਈਨ),Coming soon (online),1,true,false,ok,manual

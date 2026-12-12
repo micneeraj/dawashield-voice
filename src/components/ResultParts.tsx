@@ -272,7 +272,7 @@ export function WhyPanel({ check }: { check: CheckState }) {
             <div className="space-y-3 text-[16px]">
               <p className="text-[15px] font-bold text-muted">{L.searched[lang]}</p>
               <p><b className="text-[22px]">{w.search.records.toLocaleString("en-IN")}</b> {L.recordsN[lang]}</p>
-              <p><span className="text-muted">{L.months[lang]}:</span> <b>{monthLabel(w.search.from, lang)} {lang === "hi" ? "से" : "to"} {monthLabel(w.search.to, lang)}</b></p>
+              <p><span className="text-muted">{L.months[lang]}:</span> <b>{monthLabel(w.search.from, lang)} → {monthLabel(w.search.to, lang)}</b></p>
               <div>
                 <p className="text-muted">{L.states[lang]} ({w.search.statesMissing.length}):</p>
                 <p className="mt-1 text-[14.5px] leading-relaxed text-ink/85">{w.search.statesMissing.join(", ") || L.none[lang]}</p>

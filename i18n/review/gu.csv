@@ -604,3 +604,10 @@ Your son or daughter can get an alert if a saved medicine is flagged,સાચ�
 [voice:grey] Grey. No official alert for this exact batch. This does not prove the medicine is safe. Official alerts can be delayed.,ભૂખરું. આ બેચ માટે કોઈ સરકારી ચેતવણી નથી. આનાથી સાબિત થતું નથી કે દવા સલામત છે. સરકારી ચેતવણીઓ મોડી આવી શકે છે.,Grey. No official alert for this exact batch. This does not prove the medicine is safe. Official alerts can come late.,0.91,true,true,ok,voice/manual
 [voice:grey_company] Grey. No official alert for this exact batch. This company has a different medicine on the list. Your medicine is not affected.,ભૂખરું. આ બેચ માટે કોઈ સરકારી ચેતવણી નથી. આ કંપનીની એક જુદી દવા યાદીમાં છે. તમારી દવા પર અસર નથી.,Grey. No official alert for this exact batch. This company has a different medicine in the list. Your medicine is not affected.,1,true,true,ok,voice/manual
 "[voice:unreadable] We couldn't read the strip clearly enough to check it. We won't guess. Type the batch number on the keypad, or take a closer photo in good light.","અમે પત્તું તપાસી શકાય એટલું સ્પષ્ટ વાંચી શક્યા નહીં. અમે અનુમાન નહીં કરીએ. કીપેડ પર બેચ નંબર લખો, અથવા સારા પ્રકાશમાં નજીકથી ફોટો લો.","We couldn't read the strip clearly enough to check it. We won't guess. Type the batch number on the keypad, or take a closer photo in good light.",1,true,true,ok,voice/manual
+Check without batch,બેચ વગર તપાસો,Check without batch,1,true,false,ok,manual
+Delete last character,છેલ્લો અક્ષર ભૂંસો,Erase the last letter,0.33,true,false,ok,manual
+Official record and AI explanation,સરકારી રેકોર્ડ અને AI સમજૂતી,Government record and AI explanation,0.8,true,false,ok,manual
+Think this result is wrong?,શું આ પરિણામ ખોટું લાગે છે?,Does this result seem wrong?,0.6,true,false,ok,manual
+Choose your language,તમારી ભાષા પસંદ કરો,Choose your language,1,true,false,ok,manual
+MIT licence,MIT લાયસન્સ,MIT licence,1,true,false,ok,manual
+Coming soon (online),ટૂંક સમયમાં (ઓનલાઇન),Soon (online),0.67,true,false,ok,manual

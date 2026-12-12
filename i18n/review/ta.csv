@@ -604,3 +604,10 @@ Your son or daughter can get an alert if a saved medicine is flagged,சேம�
 [voice:grey] Grey. No official alert for this exact batch. This does not prove the medicine is safe. Official alerts can be delayed.,சாம்பல். இந்தத் தொகுதிக்கு அரசு எச்சரிக்கை இல்லை. இது மருந்து பாதுகாப்பானது என்று நிரூபிக்கவில்லை. அரசு எச்சரிக்கைகள் தாமதமாக வரலாம்.,Grey. No official alert for this exact batch. This does not prove the medicine is safe. Official alerts can come late.,0.91,true,true,ok,voice/manual
 [voice:grey_company] Grey. No official alert for this exact batch. This company has a different medicine on the list. Your medicine is not affected.,சாம்பல். இந்தத் தொகுதிக்கு அரசு எச்சரிக்கை இல்லை. இந்த நிறுவனத்தின் வேறொரு மருந்து பட்டியலில் உள்ளது. உங்கள் மருந்து பாதிக்கப்படவில்லை.,Grey. No official alert for this exact batch. This company has a different medicine in the list. Your medicine is not affected.,1,true,true,ok,voice/manual
 "[voice:unreadable] We couldn't read the strip clearly enough to check it. We won't guess. Type the batch number on the keypad, or take a closer photo in good light.","சரிபார்க்கும் அளவுக்குத் தெளிவாக அட்டையை எங்களால் படிக்க முடியவில்லை. நாங்கள் ஊகிக்க மாட்டோம். விசைப்பலகையில் தொகுதி எண்ணைத் தட்டச்சு செய்யவும், அல்லது நல்ல வெளிச்சத்தில் அருகில் புகைப்படம் எடுக்கவும்.","We couldn't read the strip clearly enough to check it. We won't guess. Type the batch number on the keypad, or take a closer photo in good light.",1,true,true,ok,voice/manual
+Check without batch,தொகுதி இல்லாமல் சரிபார்,Check without batch,1,true,false,ok,manual
+Delete last character,கடைசி எழுத்தை அழி,Erase the last letter,0.33,true,false,ok,manual
+Official record and AI explanation,அரசு பதிவு மற்றும் AI விளக்கம்,Government record and AI explanation,0.8,true,false,ok,manual
+Think this result is wrong?,இந்த முடிவு தவறு என்று நினைக்கிறீர்களா?,Do you think this result is wrong?,1,true,false,ok,manual
+Choose your language,உங்கள் மொழியைத் தேர்வு செய்யவும்,Choose your language,1,true,false,ok,manual
+MIT licence,MIT உரிமம்,MIT licence,1,true,false,ok,manual
+Coming soon (online),விரைவில் (ஆன்லைன்),Soon (online),0.67,true,false,ok,manual

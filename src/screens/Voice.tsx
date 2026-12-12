@@ -436,10 +436,12 @@ export default function Voice() {
                 </div>
               )}
               <Button type="submit" full className="mt-4" icon={<Search size={22} />} disabled={!batch.trim()}>{t("check")}</Button>
-              <div className="mt-3 grid grid-cols-2 gap-3">
-                <Button type="button" variant="secondary" icon={<Camera size={22} />} onClick={() => go({ name: "photo", prefill: { name } })}>{t("photo")}</Button>
+              <div className="mt-3 grid gap-3">
                 <Button type="button" variant="secondary" icon={<Grid3x3 size={22} />} onClick={() => setKeypad(true)} data-testid="cant-find-batch">{lang === "hi" ? "बैच नहीं मिल रहा" : "Can't find batch"}</Button>
+                {/* Same path as before the UI fixes: check the medicine name alone, no batch. */}
+                <Button type="button" variant="secondary" icon={<Search size={22} />} onClick={() => runCheck({ name, ...spoken() })} data-testid="check-without-batch">{lang === "hi" ? "बैच के बिना जाँचें" : "Check without batch"}</Button>
               </div>
+              <Button type="button" variant="secondary" full className="mt-3" icon={<Camera size={22} />} onClick={() => go({ name: "photo", prefill: { name } })}>{t("photo")}</Button>
             </form>
           </motion.div>
         )}

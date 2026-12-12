@@ -75,6 +75,10 @@ h1, h2, h3 { font-weight: 700; letter-spacing: -0.01em; text-wrap: balance; }
 :focus-visible { outline: 3px solid var(--accent-strong); outline-offset: 3px; border-radius: 12px; }
 button { cursor: pointer; }
 
+/* Bottom nav labels: short words beside an icon. Wrap only between words, never inside one. */
+.nav-label { font-size: 15px; line-height: 1.2; overflow-wrap: normal; word-break: keep-all; hyphens: manual; }
+html:is([lang="ta"], [lang="kn"]) .nav-label { font-size: 14px; }
+
 /* Readability floor (UI audit #4): no text under 18px on any screen. Every small size
    used in the app is lifted here, so one rule covers all screens and languages. */
 [class~="text-[11px]"], [class~="text-[12px]"], [class~="text-[12.5px]"], [class~="text-[13px]"],
