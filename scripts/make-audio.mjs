@@ -3,7 +3,7 @@
 //   public/audio/hi/*.mp3  Hindi  (hi-IN)     from CLIPS in src/content/messages.ts
 //   public/audio/en/*.mp3  English (en-IN)    from CLIPS in src/content/messages.ts
 //   public/audio/<pa|gu|mr|kn|ta>/*.mp3       from public/i18n/<lang>.json "clips"
-// Run: npm run audio            (hi + en)
+// Run: npm run audio            (hi + en; or LANGS=en to pick)
 //      npm run audio:regional   (pa, gu, mr, kn, ta; or LANGS=kn,ta to pick)
 // Only the reviewed text is sent to Sarvam: no instructions, no wrapper prompt.
 import { mkdir, writeFile, rename, readFile } from "node:fs/promises";
@@ -35,14 +35,15 @@ const VOICES = [
   { dir: "en", lang: "en-IN", speaker: "neha_en_customer", text: "en" },
 ];
 
-// LANGS unset -> hi and en. LANGS=pa,gu,... or --regional -> regional clips only.
+// LANGS unset -> hi and en. --regional -> the regional clips. LANGS=en or LANGS=pa,gu,... -> only those.
 const REGIONAL_ALL = ["pa", "gu", "mr", "kn", "ta"];
+const BASE_ALL = VOICES.map((v) => v.dir);
 const LANGS = process.env.LANGS
   ? process.env.LANGS.split(",").map((s) => s.trim()).filter(Boolean)
-  : process.argv.includes("--regional") ? REGIONAL_ALL : null;
-const UNKNOWN = (LANGS ?? []).filter((l) => !REGIONAL[l]);
+  : process.argv.includes("--regional") ? REGIONAL_ALL : BASE_ALL;
+const UNKNOWN = LANGS.filter((l) => !REGIONAL[l] && !BASE_ALL.includes(l));
 if (UNKNOWN.length) {
-  console.error(`Unknown LANGS: ${UNKNOWN.join(",")} (allowed: pa,gu,mr,kn,ta)`);
+  console.error(`Unknown LANGS: ${UNKNOWN.join(",")} (allowed: hi,en,pa,gu,mr,kn,ta)`);
   process.exit(1);
 }
 
@@ -79,18 +80,17 @@ async function speak(text, lang, speaker, out) {
   return buf.length;
 }
 
-if (!LANGS) {
-  for (const v of VOICES) {
-    await mkdir(`public/audio/${v.dir}`, { recursive: true });
-    for (const c of CLIPS) {
-      if (ONLY && !ONLY.has(c.clip)) continue;
-      const bytes = await speak(c.text[v.text], v.lang, v.speaker, `public/audio/${v.dir}/${c.clip}.mp3`);
-      console.log(`${v.dir}/${c.clip}.mp3 ${bytes} bytes`);
-    }
+for (const v of VOICES) {
+  if (!LANGS.includes(v.dir)) continue;
+  await mkdir(`public/audio/${v.dir}`, { recursive: true });
+  for (const c of CLIPS) {
+    if (ONLY && !ONLY.has(c.clip)) continue;
+    const bytes = await speak(c.text[v.text], v.lang, v.speaker, `public/audio/${v.dir}/${c.clip}.mp3`);
+    console.log(`${v.dir}/${c.clip}.mp3 ${bytes} bytes`);
   }
 }
 
-for (const lang of LANGS ?? []) {
+for (const lang of LANGS.filter((l) => REGIONAL[l])) {
   const { lang: code, speaker } = REGIONAL[lang];
   const dict = JSON.parse(await readFile(`public/i18n/${lang}.json`, "utf8"));
   await mkdir(`public/audio/${lang}`, { recursive: true });

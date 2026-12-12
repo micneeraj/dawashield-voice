@@ -19,7 +19,7 @@ import { useRunCheck } from "../useCheck";
 import { extractSpokenBatch, medicinePhrase, type SpokenBatch } from "../lib/spokenBatch";
 import type { Source } from "../lib/types";
 import { stopClip } from "../lib/audio";
-import { createPressGesture, holdStart, isOwnPrompt, listenAfter, promptTexts, releaseAction, tapStart, wait, CLIP_GAP_MS, TAP_STOP_WAIT_MS } from "../lib/voiceFlow";
+import { createPressGesture, holdStart, isOwnPrompt, listenAfter, promptTexts, releaseAction, tapStart, voiceTrace, wait, CLIP_GAP_MS, TAP_STOP_WAIT_MS } from "../lib/voiceFlow";
 import { createBatchMic, type BatchMic } from "../lib/batchMic";
 import { transcribeBatch } from "../lib/ai";
 import { NO_MENU } from "../components/MicButton";
@@ -137,7 +137,7 @@ export default function Voice() {
       if (!navigator.onLine) { setOfflineVoice(true); return; }
       setProcessing(true);
       try {
-        const res = await withTimeout(transcribeAudio(clip, speechLang), 20000);
+        const res = await withTimeout(transcribeAudio(clip, speechLang), 60000);
         noteAi(res.source);
         if (!res.value) { setNotUnderstood(true); promptThenListen(VOICE.fallback.clip); return; }
         if (echoed(res.value)) return;
@@ -260,7 +260,8 @@ export default function Voice() {
     batchCtl.current?.promptThenListen(say(VOICE.askBatch.clip));
   }
 
-  // Batch mic: browser recognition (English) first, record and transcribe when that is unavailable.
+  // Batch mic: browser recognition (English) first, record and transcribe when that is unavailable,
+  // refused (iPhone home-screen apps) or silent for 8 s.
   // Same tap / hold / echo rules as the medicine mic (see lib/batchMic.ts). The deps read the latest render.
   const bd = useRef({
     onHeard: (_t: string) => {},
@@ -272,13 +273,15 @@ export default function Voice() {
   bd.current = {
     onHeard: (text: string) => {
       const sb = extractSpokenBatch(text, false);
+      voiceTrace("batch-extract", { text, candidate: sb.candidate, status: sb.status });
       if (sb.status === "ok" || sb.status === "ambiguous") { setBatchError(false); toConfirm(name, sb); }
       else if (sb.status === "incomplete") go({ name: "type", prefill: { name } });
       else { setBatch(text.replace(/\s+/g, "").toUpperCase()); setBatchError(true); } // heard, but not a batch: show the error card, keep the text to edit
     },
     onFail: () => setBatchError(true),
     prompts,
-    browser: () => !isRegional(speechLang) && browserSpeech,
+    // Browser recognition unless it already failed on this screen (the medicine mic then switched to recording).
+    browser: () => !isRegional(speechLang) && browserSpeech && hearingRef.current === "browser",
     lang: () => speechLang,
   };
   const batchCtl = useRef<BatchMic | null>(null);

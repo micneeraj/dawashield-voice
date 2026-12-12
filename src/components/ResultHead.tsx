@@ -12,6 +12,7 @@ import { BatchKeypad } from "./Keypad";
 import { ACTION, AMBER_REASON, AMBER_TITLE, GREY_NOTE, INFO_TOOL, RED_TYPE, RESULT, actionKey, amberKind, fillNote } from "../content/messages";
 import { dateLabel, monthLabel, nextUpdateExpected } from "../lib/format";
 import { useRunCheck } from "../useCheck";
+import { displayName } from "../lib/displayName";
 
 const L = {
   upTo: { hi: "सरकारी डेटा जाँचा गया", en: "Official data checked up to" },
@@ -48,7 +49,7 @@ export function ResultHeadline({ check }: { check: CheckState }) {
   const title = level === "AMBER" ? AMBER_TITLE[amberKind(result.reason)][lang] : msg.title[lang];
   const type = level === "RED" && top ? RED_TYPE[top.type] : null;
   const note = level === "GREY" && top && (result.reason === "company-other-medicine" || result.reason === "company-batch-unlisted")
-    ? fillNote(GREY_NOTE[result.reason][lang], { medicine: (top.brand || top.name).replace(/^\(|\)$/g, ""), month: monthLabel(top.month, lang) })
+    ? fillNote(GREY_NOTE[result.reason][lang], { medicine: (top.brand || displayName(top.name)).replace(/^\(|\)$/g, ""), month: monthLabel(top.month, lang) })
     : null;
   return (
     <motion.section

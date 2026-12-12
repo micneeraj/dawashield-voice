@@ -5,6 +5,7 @@ import { monthLabel, officialLink } from "../lib/format";
 import { NSQ_NOTE, SPURIOUS_NOTE } from "../content/messages";
 import type { AlertRecord } from "../lib/types";
 import { ListedNote } from "./ResultParts";
+import { displayName } from "../lib/displayName";
 
 function Row({ label, value, big, mono }: { label: string; value?: string; big?: boolean; mono?: boolean }) {
   if (!value) return null;
@@ -34,7 +35,8 @@ export function RecordCard({ r }: { r: AlertRecord }) {
       </div>
       <p className="mb-4 text-[15px] leading-snug text-muted">{spurious ? SPURIOUS_NOTE[lang] : NSQ_NOTE[lang]}</p>
       <dl data-testid="record">
-        <Row label={t("medicineName")} value={r.name + (r.brand ? ` (${r.brand})` : "")} big />
+        <Row label={t("medicineName")} value={displayName(r.name) + (r.brand ? ` (${r.brand})` : "")} big />
+        {displayName(r.name) !== r.name && <p className="-mt-2 pb-2 text-[13.5px] text-muted" translate="no" data-testid="record-name-source">CDSCO: {r.name}</p>}
         <Row label={t("batchNo")} value={r.batch} big mono />
         <Row label={t("manufacturer")} value={r.manufacturerName || r.manufacturer} />
         {r.labelManufacturer && <Row label={lang === "hi" ? "लेबल पर कंपनी" : "Company on label"} value={r.labelManufacturer} />}

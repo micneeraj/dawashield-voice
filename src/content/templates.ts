@@ -5,20 +5,31 @@
 import type { AlertRecord, MatchResult } from "../lib/types";
 import type { Lang } from "./messages";
 import { monthLabel } from "../lib/format";
+import { displayName } from "../lib/displayName";
 
-export type TemplateKind = "red" | "amber-company" | "amber-possible" | "grey" | "grey-company" | "expired" | "uncertain";
+export type TemplateKind = "red" | "amber-company" | "amber-exact" | "amber-no-batch" | "amber-possible" | "grey" | "grey-company" | "expired" | "uncertain";
+
+/** AMBER reasons where the batch number matched EXACTLY: never described as "similar" or "one character off". */
+const EXACT_BATCH = new Set(["possible-company", "company-unconfirmed", "batch-other-company", "batch-other-name"]);
 
 export interface TemplateInput {
   name?: string;
   batch?: string;
   manufacturer?: string;
   expiry?: string;
+  /** The match reason, so exact-batch AMBER explains its own uncertainty. */
+  reason?: string;
 }
 
 /** Which template fits this result. Expired / uncertain are extra notes, added by explain(). */
 export function templateKind(result: MatchResult): TemplateKind {
   if (result.level === "RED") return "red";
-  if (result.level === "AMBER") return result.reason === "other-batches" ? "amber-company" : "amber-possible";
+  if (result.level === "AMBER") {
+    if (result.reason === "other-batches") return "amber-company";
+    if (EXACT_BATCH.has(result.reason)) return "amber-exact";
+    if (result.reason === "name-no-batch") return "amber-no-batch";
+    return "amber-possible"; // near-batch, partial-batch: genuine fuzzy matches
+  }
   if (result.reason === "company-other-medicine" || result.reason === "company-batch-unlisted") return "grey-company";
   return "grey";
 }
@@ -70,16 +81,67 @@ export function fillTemplate(kind: TemplateKind, lang: Lang, r: AlertRecord | un
             batch ? `Your batch ${batch} is not on that list.` : "You did not enter a batch number.",
             "The alert covers only the listed batches, not every batch from this company. Check the batch number on the strip and ask your chemist to be sure.",
           ];
+    case "amber-exact": {
+      if (!r) return [];
+      const name = displayName(r.name), co = company(r);
+      const why: Record<string, [string, string]> = {
+        "company-unconfirmed": [
+          "कंपनी का नाम नहीं डाला गया, इसलिए हम पक्का नहीं कह सकते कि आपकी दवा यही है। अलग कंपनियाँ एक जैसा बैच नंबर रख सकती हैं।",
+          "No manufacturer was entered, so we cannot confirm that your medicine is this product. Different companies can use the same batch number.",
+        ],
+        "possible-company": [
+          `आपकी डाली कंपनी, सूची की कंपनी (${co}) से पूरी तरह नहीं मिलती, इसलिए पक्का नहीं।`,
+          `The company you entered only partly matches the company in the list (${co}), so this is not confirmed.`,
+        ],
+        "batch-other-company": [
+          `सूची में इस बैच के साथ दूसरी कंपनी का नाम है (${co})। अलग कंपनियाँ एक जैसा बैच नंबर रख सकती हैं।`,
+          `The list names a different company for this batch (${co}). Different companies can use the same batch number.`,
+        ],
+        "batch-other-name": [
+          "सूची में इस बैच के साथ दूसरी दवा का नाम है। अलग दवाएँ एक जैसा बैच नंबर रख सकती हैं।",
+          "The list names a different medicine for this batch. Different medicines can use the same batch number.",
+        ],
+      };
+      const w = why[input.reason ?? ""] ?? why["company-unconfirmed"];
+      return hi
+        ? [
+            `आपका बैच नंबर CDSCO की ${month} की सूची के बैच ${r.batch} (${name}) से पूरी तरह मिलता है।`,
+            w[0],
+            input.reason === "company-unconfirmed"
+              ? "पत्ते पर कंपनी का नाम (Mfd. by के बाद) देखकर दोबारा जाँचिए, या पत्ता केमिस्ट को दिखाइए। तब तक इसे 'सुरक्षित' न मानें और न ही 'खराब'।"
+              : "पत्ते पर बैच नंबर और कंपनी का नाम दोबारा ध्यान से मिलाइए। केमिस्ट से जाँच करवाइए। तब तक इसे 'सुरक्षित' न मानें और न ही 'खराब'।",
+          ]
+        : [
+            `Your batch number exactly matches batch ${r.batch} (${name}) on CDSCO's ${month} list.`,
+            w[1],
+            input.reason === "company-unconfirmed"
+              ? "Find the company name on the strip (after 'Mfd. by') and check again with it, or show the strip to your chemist. Until then treat it as neither 'safe' nor 'bad'."
+              : "Check the batch number and company name on the strip carefully, and ask your chemist. Until then treat it as neither 'safe' nor 'bad'.",
+          ];
+    }
+    case "amber-no-batch":
+      if (!r) return [];
+      return hi
+        ? [
+            `इस दवा (${displayName(r.name)}) के कुछ खास बैच CDSCO की सूची में हैं।`,
+            "आपने बैच नंबर नहीं डाला, इसलिए हम आपकी दवा का मिलान नहीं कर सकते।",
+            "पत्ते पर B.No. के बाद लिखा बैच नंबर डालकर दोबारा जाँचिए, या केमिस्ट से पूछिए।",
+          ]
+        : [
+            `Some specific batches of this medicine (${displayName(r.name)}) are on CDSCO's list.`,
+            "You did not enter a batch number, so we cannot match your medicine.",
+            "Enter the batch number printed after 'B.No.' on the strip and check again, or ask your chemist.",
+          ];
     case "amber-possible":
       if (!r) return [];
       return hi
         ? [
-            `आपकी दवा CDSCO की ${month} की सूची के बैच ${r.batch} (${r.name}) से मिलती-जुलती है, पर पूरी तरह नहीं।`,
+            `आपकी दवा CDSCO की ${month} की सूची के बैच ${r.batch} (${displayName(r.name)}) से मिलती-जुलती है, पर पूरी तरह नहीं।`,
             "हो सकता है बैच नंबर पढ़ने या लिखने में एक अक्षर का फ़र्क हो, या कंपनी का नाम अलग तरह से लिखा हो।",
             "पत्ते पर बैच नंबर और कंपनी का नाम दोबारा ध्यान से मिलाइए। केमिस्ट से जाँच करवाइए। तब तक इसे 'सुरक्षित' न मानें और न ही 'खराब'।",
           ]
         : [
-            `Your medicine looks similar to batch ${r.batch} (${r.name}) on CDSCO's ${month} list, but not exactly.`,
+            `Your medicine looks similar to batch ${r.batch} (${displayName(r.name)}) on CDSCO's ${month} list, but not exactly.`,
             "The batch number may differ by one character from a reading or typing slip, or the company name may be written differently.",
             "Check the batch number and company name on the strip carefully, and ask your chemist. Until then treat it as neither 'safe' nor 'bad'.",
           ];
@@ -99,12 +161,12 @@ export function fillTemplate(kind: TemplateKind, lang: Lang, r: AlertRecord | un
       return hi
         ? [
             batch ? `बैच ${batch} हमारी सरकारी सूची में नहीं मिला।` : "आपका बैच हमारी सरकारी सूची में नहीं मिला।",
-            r ? `इस कंपनी की सूची वाली चेतावनी दूसरी दवा (${r.brand || r.name}) के खास बैच पर है। चेतावनी सिर्फ़ उसी बैच पर लागू होती है।` : "",
+            r ? `इस कंपनी की सूची वाली चेतावनी दूसरी दवा (${r.brand || displayName(r.name)}) के खास बैच पर है। चेतावनी सिर्फ़ उसी बैच पर लागू होती है।` : "",
             "इससे यह साबित नहीं होता कि आपकी दवा सुरक्षित है। सरकारी चेतावनियाँ देर से आ सकती हैं।",
           ].filter(Boolean)
         : [
             batch ? `Batch ${batch} was not found in our official list.` : "Your batch was not found in our official list.",
-            r ? `This company's listed alert is for a different medicine (${r.brand || r.name}), and only for that specific batch.` : "",
+            r ? `This company's listed alert is for a different medicine (${r.brand || displayName(r.name)}), and only for that specific batch.` : "",
             "This does not prove your medicine is safe. Official alerts can be delayed.",
           ].filter(Boolean);
     case "expired":
@@ -120,7 +182,7 @@ export function fillTemplate(kind: TemplateKind, lang: Lang, r: AlertRecord | un
 
 /** Full offline explanation for a result: main template plus expiry / uncertainty notes. */
 export function explain(result: MatchResult, input: TemplateInput, lang: Lang, opts: { expired?: boolean; uncertain?: boolean } = {}): string[] {
-  const out = fillTemplate(templateKind(result), lang, result.records[0], input);
+  const out = fillTemplate(templateKind(result), lang, result.records[0], { ...input, reason: result.reason });
   if (opts.expired) out.push(...fillTemplate("expired", lang, undefined, input));
   if (opts.uncertain) out.push(...fillTemplate("uncertain", lang, undefined, input));
   return out;

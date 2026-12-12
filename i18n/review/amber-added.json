@@ -1,0 +1,61 @@
+{
+ "note": "Model-written translations (Claude), reusing each language's reviewed vocabulary. NOT yet reviewed by a native speaker. Safety wording: needs human review before release.",
+ "when": "2026-12-12",
+ "added": {
+  "pa": {
+   "Your batch number exactly matches batch {0} ({1}) on CDSCO's {2} list.": "ਤੁਹਾਡਾ ਬੈਚ ਨੰਬਰ CDSCO ਦੀ {2} ਸੂਚੀ ਵਿੱਚ ਬੈਚ {0} ({1}) ਨਾਲ ਬਿਲਕੁਲ ਮਿਲਦਾ ਹੈ।",
+   "No manufacturer was entered, so we cannot confirm that your medicine is this product. Different companies can use the same batch number.": "ਨਿਰਮਾਤਾ ਦਾ ਨਾਮ ਨਹੀਂ ਦਿੱਤਾ ਗਿਆ, ਇਸ ਲਈ ਅਸੀਂ ਪੱਕਾ ਨਹੀਂ ਕਹਿ ਸਕਦੇ ਕਿ ਤੁਹਾਡੀ ਦਵਾਈ ਇਹੀ ਉਤਪਾਦ ਹੈ। ਵੱਖ-ਵੱਖ ਕੰਪਨੀਆਂ ਇੱਕੋ ਜਿਹਾ ਬੈਚ ਨੰਬਰ ਵਰਤ ਸਕਦੀਆਂ ਹਨ।",
+   "The company you entered only partly matches the company in the list ({0}), so this is not confirmed.": "ਤੁਹਾਡੀ ਦਿੱਤੀ ਕੰਪਨੀ ਸੂਚੀ ਦੀ ਕੰਪਨੀ ({0}) ਨਾਲ ਸਿਰਫ਼ ਕੁਝ ਹੱਦ ਤੱਕ ਮਿਲਦੀ ਹੈ, ਇਸ ਲਈ ਇਹ ਪੱਕਾ ਨਹੀਂ ਹੈ।",
+   "The list names a different company for this batch ({0}). Different companies can use the same batch number.": "ਸੂਚੀ ਵਿੱਚ ਇਸ ਬੈਚ ਲਈ ਕੋਈ ਹੋਰ ਕੰਪਨੀ ({0}) ਦੱਸੀ ਗਈ ਹੈ। ਵੱਖ-ਵੱਖ ਕੰਪਨੀਆਂ ਇੱਕੋ ਜਿਹਾ ਬੈਚ ਨੰਬਰ ਵਰਤ ਸਕਦੀਆਂ ਹਨ।",
+   "The list names a different medicine for this batch. Different medicines can use the same batch number.": "ਸੂਚੀ ਵਿੱਚ ਇਸ ਬੈਚ ਲਈ ਕੋਈ ਹੋਰ ਦਵਾਈ ਦੱਸੀ ਗਈ ਹੈ। ਵੱਖ-ਵੱਖ ਦਵਾਈਆਂ ਇੱਕੋ ਜਿਹਾ ਬੈਚ ਨੰਬਰ ਵਰਤ ਸਕਦੀਆਂ ਹਨ।",
+   "Find the company name on the strip (after 'Mfd. by') and check again with it, or show the strip to your chemist. Until then treat it as neither 'safe' nor 'bad'.": "ਪੱਤੇ 'ਤੇ ਕੰਪਨੀ ਦਾ ਨਾਮ ('Mfd. by' ਤੋਂ ਬਾਅਦ) ਲੱਭੋ ਅਤੇ ਉਸ ਨਾਲ ਦੁਬਾਰਾ ਜਾਂਚ ਕਰੋ, ਜਾਂ ਪੱਤਾ ਆਪਣੇ ਕੈਮਿਸਟ ਨੂੰ ਦਿਖਾਓ। ਉਦੋਂ ਤੱਕ ਇਸ ਨੂੰ ਨਾ 'ਸੁਰੱਖਿਅਤ' ਮੰਨੋ ਨਾ 'ਖ਼ਰਾਬ'।",
+   "Some specific batches of this medicine ({0}) are on CDSCO's list.": "ਇਸ ਦਵਾਈ ({0}) ਦੇ ਕੁਝ ਖਾਸ ਬੈਚ CDSCO ਦੀ ਸੂਚੀ ਵਿੱਚ ਹਨ।",
+   "You did not enter a batch number, so we cannot match your medicine.": "ਤੁਸੀਂ ਬੈਚ ਨੰਬਰ ਨਹੀਂ ਦਿੱਤਾ, ਇਸ ਲਈ ਅਸੀਂ ਤੁਹਾਡੀ ਦਵਾਈ ਦਾ ਮਿਲਾਨ ਨਹੀਂ ਕਰ ਸਕਦੇ।",
+   "Enter the batch number printed after 'B.No.' on the strip and check again, or ask your chemist.": "ਪੱਤੇ 'ਤੇ 'B.No.' ਤੋਂ ਬਾਅਦ ਛਪਿਆ ਬੈਚ ਨੰਬਰ ਦਰਜ ਕਰੋ ਅਤੇ ਦੁਬਾਰਾ ਜਾਂਚ ਕਰੋ, ਜਾਂ ਆਪਣੇ ਕੈਮਿਸਟ ਨੂੰ ਪੁੱਛੋ।"
+  },
+  "gu": {
+   "Your batch number exactly matches batch {0} ({1}) on CDSCO's {2} list.": "તમારો બેચ નંબર CDSCO ની {2} યાદીના બેચ {0} ({1}) સાથે બરાબર મેળ ખાય છે.",
+   "No manufacturer was entered, so we cannot confirm that your medicine is this product. Different companies can use the same batch number.": "ઉત્પાદકનું નામ લખ્યું નથી, તેથી અમે પાકું કહી શકતા નથી કે તમારી દવા આ જ ઉત્પાદન છે. જુદી જુદી કંપનીઓ એક જ બેચ નંબર વાપરી શકે છે.",
+   "The company you entered only partly matches the company in the list ({0}), so this is not confirmed.": "તમે આપેલી કંપની યાદીની કંપની ({0}) સાથે માત્ર અંશતઃ મેળ ખાય છે, તેથી આ પાકું નથી.",
+   "The list names a different company for this batch ({0}). Different companies can use the same batch number.": "યાદીમાં આ બેચ માટે બીજી કંપની ({0}) લખેલી છે. જુદી જુદી કંપનીઓ એક જ બેચ નંબર વાપરી શકે છે.",
+   "The list names a different medicine for this batch. Different medicines can use the same batch number.": "યાદીમાં આ બેચ માટે બીજી દવા લખેલી છે. જુદી જુદી દવાઓ એક જ બેચ નંબર વાપરી શકે છે.",
+   "Find the company name on the strip (after 'Mfd. by') and check again with it, or show the strip to your chemist. Until then treat it as neither 'safe' nor 'bad'.": "પત્તા પર કંપનીનું નામ ('Mfd. by' પછી) શોધો અને તેની સાથે ફરી તપાસો, અથવા પત્તું તમારા કેમિસ્ટને બતાવો. ત્યાં સુધી તેને 'સલામત' કે 'ખરાબ' કંઈ ન માનો.",
+   "Some specific batches of this medicine ({0}) are on CDSCO's list.": "આ દવા ({0}) ના કેટલાક ચોક્કસ બેચ CDSCO ની યાદીમાં છે.",
+   "You did not enter a batch number, so we cannot match your medicine.": "તમે બેચ નંબર લખ્યો નથી, તેથી અમે તમારી દવાનો મેળ કરી શકતા નથી.",
+   "Enter the batch number printed after 'B.No.' on the strip and check again, or ask your chemist.": "પત્તા પર 'B.No.' પછી છાપેલો બેચ નંબર લખો અને ફરી તપાસો, અથવા તમારા કેમિસ્ટને પૂછો."
+  },
+  "mr": {
+   "Your batch number exactly matches batch {0} ({1}) on CDSCO's {2} list.": "तुमचा बॅच नंबर CDSCO च्या {2} यादीतील बॅच {0} ({1}) शी अगदी जुळतो.",
+   "No manufacturer was entered, so we cannot confirm that your medicine is this product. Different companies can use the same batch number.": "उत्पादकाचे नाव लिहिले नाही, म्हणून तुमचे औषध हेच उत्पादन आहे असे आम्ही खात्रीने सांगू शकत नाही. वेगवेगळ्या कंपन्या एकच बॅच नंबर वापरू शकतात.",
+   "The company you entered only partly matches the company in the list ({0}), so this is not confirmed.": "तुम्ही दिलेली कंपनी यादीतील कंपनीशी ({0}) फक्त अंशतः जुळते, म्हणून हे निश्चित नाही.",
+   "The list names a different company for this batch ({0}). Different companies can use the same batch number.": "यादीत या बॅचसाठी दुसरी कंपनी ({0}) नमूद आहे. वेगवेगळ्या कंपन्या एकच बॅच नंबर वापरू शकतात.",
+   "The list names a different medicine for this batch. Different medicines can use the same batch number.": "यादीत या बॅचसाठी दुसरे औषध नमूद आहे. वेगवेगळी औषधे एकच बॅच नंबर वापरू शकतात.",
+   "Find the company name on the strip (after 'Mfd. by') and check again with it, or show the strip to your chemist. Until then treat it as neither 'safe' nor 'bad'.": "पट्टीवर कंपनीचे नाव ('Mfd. by' नंतर) शोधा आणि त्यासह पुन्हा तपासा, किंवा पट्टी तुमच्या केमिस्टला दाखवा. तोपर्यंत ते 'सुरक्षित' किंवा 'वाईट' काहीही समजू नका.",
+   "Some specific batches of this medicine ({0}) are on CDSCO's list.": "या औषधाचे ({0}) काही विशिष्ट बॅच CDSCO च्या यादीत आहेत.",
+   "You did not enter a batch number, so we cannot match your medicine.": "तुम्ही बॅच नंबर लिहिला नाही, म्हणून आम्ही तुमच्या औषधाशी जुळवणी करू शकत नाही.",
+   "Enter the batch number printed after 'B.No.' on the strip and check again, or ask your chemist.": "पट्टीवर 'B.No.' नंतर छापलेला बॅच नंबर लिहा आणि पुन्हा तपासा, किंवा तुमच्या केमिस्टला विचारा."
+  },
+  "kn": {
+   "Your batch number exactly matches batch {0} ({1}) on CDSCO's {2} list.": "ನಿಮ್ಮ ಬ್ಯಾಚ್ ಸಂಖ್ಯೆ CDSCO ಯ {2} ಪಟ್ಟಿಯ ಬ್ಯಾಚ್ {0} ({1}) ಗೆ ನಿಖರವಾಗಿ ಹೊಂದುತ್ತದೆ.",
+   "No manufacturer was entered, so we cannot confirm that your medicine is this product. Different companies can use the same batch number.": "ತಯಾರಕರ ಹೆಸರನ್ನು ನಮೂದಿಸಿಲ್ಲ, ಆದ್ದರಿಂದ ನಿಮ್ಮ ಔಷಧ ಇದೇ ಉತ್ಪನ್ನ ಎಂದು ನಾವು ದೃಢಪಡಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ. ಬೇರೆ ಬೇರೆ ಕಂಪನಿಗಳು ಒಂದೇ ಬ್ಯಾಚ್ ಸಂಖ್ಯೆಯನ್ನು ಬಳಸಬಹುದು.",
+   "The company you entered only partly matches the company in the list ({0}), so this is not confirmed.": "ನೀವು ನೀಡಿದ ಕಂಪನಿಯು ಪಟ್ಟಿಯಲ್ಲಿರುವ ಕಂಪನಿಗೆ ({0}) ಭಾಗಶಃ ಮಾತ್ರ ಹೊಂದುತ್ತದೆ, ಆದ್ದರಿಂದ ಇದು ದೃಢಪಟ್ಟಿಲ್ಲ.",
+   "The list names a different company for this batch ({0}). Different companies can use the same batch number.": "ಪಟ್ಟಿಯಲ್ಲಿ ಈ ಬ್ಯಾಚ್‌ಗೆ ಬೇರೊಂದು ಕಂಪನಿಯ ({0}) ಹೆಸರಿದೆ. ಬೇರೆ ಬೇರೆ ಕಂಪನಿಗಳು ಒಂದೇ ಬ್ಯಾಚ್ ಸಂಖ್ಯೆಯನ್ನು ಬಳಸಬಹುದು.",
+   "The list names a different medicine for this batch. Different medicines can use the same batch number.": "ಪಟ್ಟಿಯಲ್ಲಿ ಈ ಬ್ಯಾಚ್‌ಗೆ ಬೇರೊಂದು ಔಷಧದ ಹೆಸರಿದೆ. ಬೇರೆ ಬೇರೆ ಔಷಧಗಳು ಒಂದೇ ಬ್ಯಾಚ್ ಸಂಖ್ಯೆಯನ್ನು ಬಳಸಬಹುದು.",
+   "Find the company name on the strip (after 'Mfd. by') and check again with it, or show the strip to your chemist. Until then treat it as neither 'safe' nor 'bad'.": "ಪಟ್ಟಿಯ ಮೇಲೆ ('Mfd. by' ನಂತರ) ಕಂಪನಿಯ ಹೆಸರನ್ನು ಹುಡುಕಿ, ಅದರೊಂದಿಗೆ ಮತ್ತೆ ಪರಿಶೀಲಿಸಿ, ಅಥವಾ ಪಟ್ಟಿಯನ್ನು ನಿಮ್ಮ ಕೆಮಿಸ್ಟ್‌ಗೆ ತೋರಿಸಿ. ಅಲ್ಲಿಯವರೆಗೆ ಅದನ್ನು 'ಸುರಕ್ಷಿತ' ಅಥವಾ 'ಕೆಟ್ಟದು' ಎರಡೂ ಎಂದು ಪರಿಗಣಿಸಬೇಡಿ.",
+   "Some specific batches of this medicine ({0}) are on CDSCO's list.": "ಈ ಔಷಧದ ({0}) ಕೆಲವು ನಿರ್ದಿಷ್ಟ ಬ್ಯಾಚ್‌ಗಳು CDSCO ಪಟ್ಟಿಯಲ್ಲಿವೆ.",
+   "You did not enter a batch number, so we cannot match your medicine.": "ನೀವು ಬ್ಯಾಚ್ ಸಂಖ್ಯೆ ನಮೂದಿಸಿಲ್ಲ, ಆದ್ದರಿಂದ ನಿಮ್ಮ ಔಷಧವನ್ನು ಹೊಂದಿಸಲು ನಮಗೆ ಸಾಧ್ಯವಿಲ್ಲ.",
+   "Enter the batch number printed after 'B.No.' on the strip and check again, or ask your chemist.": "ಪಟ್ಟಿಯ ಮೇಲೆ 'B.No.' ನಂತರ ಮುದ್ರಿಸಿರುವ ಬ್ಯಾಚ್ ಸಂಖ್ಯೆಯನ್ನು ನಮೂದಿಸಿ ಮತ್ತೆ ಪರಿಶೀಲಿಸಿ, ಅಥವಾ ನಿಮ್ಮ ಕೆಮಿಸ್ಟ್‌ನನ್ನು ಕೇಳಿ."
+  },
+  "ta": {
+   "Your batch number exactly matches batch {0} ({1}) on CDSCO's {2} list.": "உங்கள் தொகுதி எண் CDSCO இன் {2} பட்டியலில் உள்ள தொகுதி {0} ({1}) உடன் சரியாகப் பொருந்துகிறது.",
+   "No manufacturer was entered, so we cannot confirm that your medicine is this product. Different companies can use the same batch number.": "உற்பத்தியாளர் பெயர் உள்ளிடப்படவில்லை, எனவே உங்கள் மருந்து இதே தயாரிப்புதான் என்று எங்களால் உறுதிசெய்ய முடியாது. வெவ்வேறு நிறுவனங்கள் ஒரே தொகுதி எண்ணைப் பயன்படுத்தலாம்.",
+   "The company you entered only partly matches the company in the list ({0}), so this is not confirmed.": "நீங்கள் உள்ளிட்ட நிறுவனம், பட்டியலில் உள்ள நிறுவனத்துடன் ({0}) ஓரளவு மட்டுமே பொருந்துகிறது, எனவே இது உறுதியாகவில்லை.",
+   "The list names a different company for this batch ({0}). Different companies can use the same batch number.": "இந்தத் தொகுதிக்கு பட்டியலில் வேறொரு நிறுவனம் ({0}) குறிப்பிடப்பட்டுள்ளது. வெவ்வேறு நிறுவனங்கள் ஒரே தொகுதி எண்ணைப் பயன்படுத்தலாம்.",
+   "The list names a different medicine for this batch. Different medicines can use the same batch number.": "இந்தத் தொகுதிக்கு பட்டியலில் வேறொரு மருந்து குறிப்பிடப்பட்டுள்ளது. வெவ்வேறு மருந்துகள் ஒரே தொகுதி எண்ணைப் பயன்படுத்தலாம்.",
+   "Find the company name on the strip (after 'Mfd. by') and check again with it, or show the strip to your chemist. Until then treat it as neither 'safe' nor 'bad'.": "அட்டையில் நிறுவனப் பெயரை ('Mfd. by' என்பதற்குப் பிறகு) கண்டறிந்து, அதனுடன் மீண்டும் சரிபார்க்கவும், அல்லது அட்டையை உங்கள் மருந்தாளுநரிடம் காட்டவும். அதுவரை அதை 'பாதுகாப்பானது' அல்லது 'மோசமானது' என எதுவாகவும் கருத வேண்டாம்.",
+   "Some specific batches of this medicine ({0}) are on CDSCO's list.": "இந்த மருந்தின் ({0}) சில குறிப்பிட்ட தொகுதிகள் CDSCO பட்டியலில் உள்ளன.",
+   "You did not enter a batch number, so we cannot match your medicine.": "நீங்கள் தொகுதி எண்ணை உள்ளிடவில்லை, எனவே உங்கள் மருந்தைப் பொருத்த முடியாது.",
+   "Enter the batch number printed after 'B.No.' on the strip and check again, or ask your chemist.": "அட்டையில் 'B.No.' என்பதற்குப் பிறகு அச்சிடப்பட்டுள்ள தொகுதி எண்ணை உள்ளிட்டு மீண்டும் சரிபார்க்கவும், அல்லது உங்கள் மருந்தாளுநரிடம் கேளுங்கள்."
+  }
+ }
+}

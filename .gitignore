@@ -18,3 +18,18 @@ eval/voice/run.log
 
 # Keep the documented template of optional keys
 !.env.example
+
+# Local junk and working files (never commit)
+*.bak
+src.zip
+STABILISATION_BASELINE.md
+_rollback/
+/findstr
+/type
+/{
+/stop()
+/clearTimeout(t)
+/URL.revokeObjectURL(url)
+# Screenshot evidence from UI audits (large)
+docs/ui-audit/
+docs/ui-fixes/

@@ -255,6 +255,12 @@ export const VOICE = {
       hi: "अब बैच नंबर बताइए। यह पत्ते पर B.No. या Batch के आगे लिखा होता है। बोलिए, लिखिए, या फ़ोटो दिखाइए।",
       en: "Now the batch number. It is printed after B.No. or Batch on the strip. Say it, type it, or show a photo.",
     },
+    // What the clip says, when it differs from the screen. The voice read "B.No." as "B ... No"
+    // (Hindi "बी नो"), which sounded like the app saying "No"; the screen keeps "B.No." because it matches the strip.
+    spoken: {
+      hi: "अब बैच नंबर बताइए। यह पत्ते पर बी, एन, ओ, या Batch के आगे लिखा होता है। बोलिए, लिखिए, या फ़ोटो दिखाइए।",
+      en: "Now the batch number. Look for the letters B, N, O, or the word Batch, on the strip. Say it, type it, or show a photo.",
+    },
   },
   offline: {
     clip: "offline",
@@ -430,8 +436,12 @@ export function complaintMessage(lang: Lang, o: { name: string; batch: string; m
  *  Result clips: colour + one clear sentence first, details after. */
 const strip = (s: string) => s.trim().replace(/[।.:]\s*$/, "");
 const say = (parts: T[]): T => ({ hi: parts.map((p) => strip(p.hi)).join("। ") + "।", en: parts.map((p) => strip(p.en)).join(". ") + "." });
+/** The words a voice prompt says aloud: its spoken text where one is set, else its screen text. */
+function spokenText(v: { text: T; spoken?: Partial<T> }): T {
+  return { hi: v.spoken?.hi ?? v.text.hi, en: v.spoken?.en ?? v.text.en };
+}
 export const CLIPS: { clip: string; text: T }[] = [
-  ...Object.values(VOICE),
+  ...Object.values(VOICE).map((v) => ({ clip: v.clip, text: spokenText(v) })),
   { clip: "grey_steps", text: { hi: GREY_STEPS.map((x) => x.title.hi).join("। ") + "।", en: GREY_STEPS.map((x) => x.title.en).join(". ") + "." } },
   { clip: "first_run", text: { hi: FIRST_RUN.points.map((x) => x.hi).join(" "), en: FIRST_RUN.points.map((x) => x.en).join(" ") } },
   { clip: "red_nsq", text: say([RESULT.RED.color, RESULT.RED.title, RESULT.RED.body, RED_TYPE.NSQ.label]) },

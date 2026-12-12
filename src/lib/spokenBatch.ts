@@ -1,8 +1,9 @@
 // Batch number from speech. Plain code, no AI, no CDSCO lookup.
 //
 // The extractor never corrects, guesses or transliterates. It only:
-//   - finds the batch words that follow a "batch" keyword (English, Hindi or Punjabi),
-//   - turns spelled-out digits ("zero", "शून्य") and single letters into characters,
+//   - finds the batch words that follow a "batch" keyword (English, Hindi or Punjabi; "B.No.", "B N O"),
+//   - turns spelled-out digits ("zero", "oh", "शून्य") and letter names ("tee", "tea", "eff") into characters,
+//     including the word forms iPhone dictation writes ("two five one tea tea eff zero one four"),
 //   - flags characters that speech recognition often confuses (O/0, I/1, B/8, S/5),
 //   - reports "incomplete" when the batch cannot be read with certainty.
 // The user always sees the transcript and an editable candidate, and must confirm
@@ -23,7 +24,8 @@ export interface SpokenBatch {
 /** Characters that speech recognition often mixes up with one another. */
 export const AMBIGUOUS = new Set(["O", "0", "I", "1", "B", "8", "S", "5"]);
 
-const KEYWORD = /(?:^|[\s,.;:!?])(batch|b\s*\.?\s*no\.?|lot|बैच|बी\s*\.?\s*एन\s*\.?|ਬੈਚ|ਲਾਟ)(?=$|[\s,.;:!?])/i;
+// "B.No." as printed, said or dictated: "B.No.", "B No", "BNO", "B N O", "B. N. O."; Hindi "बी एन ओ", "बी नो".
+const KEYWORD = /(?:^|[\s,.;:!?])(batch|b\s*\.?\s*n\s*\.?\s*o\.?|lot|बैच|बी\s*\.?\s*एन\s*\.?(?:\s*ओ\.?)?|बी\s*\.?\s*नो|ਬੈਚ|ਲਾਟ)(?=$|[\s,.;:!?])/i;
 const FILLER = new Set(["number", "no", "num", "is", "hai", "है", "नंबर", "नम्बर", "ਨੰਬਰ", "ਹੈ"]);
 
 // Spoken number words, letter names and "double" in the 7 app languages. Keys are normalised with nk()
@@ -32,7 +34,7 @@ const FILLER = new Set(["number", "no", "num", "is", "hai", "है", "नंब
 const nk = (s: string) => s.normalize("NFC").replace(/[\u093C\u0A3C\u200C\u200D]/g, "").toLowerCase();
 
 const DIGIT_WORDS: [string, string][] = [
-  ["zero", "0"], ["oh", "0"], ["शून्य", "0"], ["ਸਿਫ਼ਰ", "0"], ["ਸਿਫਰ", "0"], ["ਜ਼ੀਰੋ", "0"], ["શૂન્ય", "0"], ["ಸೊನ್ನೆ", "0"], ["ಶೂನ್ಯ", "0"], ["பூஜ்யம்", "0"], ["சுழி", "0"],
+  ["zero", "0"], ["oh", "0"], ["शून्य", "0"], ["ज़ीरो", "0"], ["ਸਿਫ਼ਰ", "0"], ["ਸਿਫਰ", "0"], ["ਜ਼ੀਰੋ", "0"], ["શૂન્ય", "0"], ["ಸೊನ್ನೆ", "0"], ["ಶೂನ್ಯ", "0"], ["பூஜ்யம்", "0"], ["சுழி", "0"],
   ["one", "1"], ["won", "1"], ["एक", "1"], ["ਇੱਕ", "1"], ["ਇਕ", "1"], ["એક", "1"], ["ಒಂದು", "1"], ["ஒன்று", "1"],
   ["two", "2"], ["to", "2"], ["too", "2"], ["दो", "2"], ["दोन", "2"], ["ਦੋ", "2"], ["બે", "2"], ["ಎರಡು", "2"], ["இரண்டு", "2"],
   ["three", "3"], ["तीन", "3"], ["ਤਿੰਨ", "3"], ["ત્રણ", "3"], ["ಮೂರು", "3"], ["மூன்று", "3"],
@@ -42,11 +44,13 @@ const DIGIT_WORDS: [string, string][] = [
   ["seven", "7"], ["सात", "7"], ["ਸੱਤ", "7"], ["સાત", "7"], ["ಏಳು", "7"], ["ஏழு", "7"],
   ["eight", "8"], ["आठ", "8"], ["ਅੱਠ", "8"], ["આઠ", "8"], ["ಎಂಟು", "8"], ["எட்டு", "8"],
   ["nine", "9"], ["नौ", "9"], ["नऊ", "9"], ["ਨੌਂ", "9"], ["ਨੌ", "9"], ["નવ", "9"], ["ಒಂಬತ್ತು", "9"], ["ஒன்பது", "9"],
+  // English digit names as Hindi / Marathi dictation writes them ("ज़ीरो वन फोर" = 014).
+  ["वन", "1"], ["टू", "2"], ["थ्री", "3"], ["फोर", "4"], ["फ़ोर", "4"], ["फाइव", "5"], ["फ़ाइव", "5"], ["सिक्स", "6"], ["सेवन", "7"], ["एट", "8"], ["नाइन", "9"],
 ];
 
 // Letter names as spoken in each language. Recognition can mix up letters, so these are flagged for a check like single letters.
 const LETTER_WORDS: [string, string][] = [
-  ["tee", "T"], ["ti", "T"], ["ef", "F"], ["eff", "F"], ["bee", "B"], ["be", "B"], ["see", "C"], ["sea", "C"], ["dee", "D"], ["ee", "E"],
+  ["tee", "T"], ["tea", "T"], ["ti", "T"], ["ef", "F"], ["eff", "F"], ["bee", "B"], ["be", "B"], ["see", "C"], ["sea", "C"], ["dee", "D"], ["ee", "E"],
   ["aitch", "H"], ["ay", "A"], ["jay", "J"], ["kay", "K"], ["el", "L"], ["em", "M"], ["en", "N"], ["pee", "P"], ["cue", "Q"], ["are", "R"],
   ["ess", "S"], ["you", "U"], ["vee", "V"], ["ex", "X"], ["why", "Y"], ["zed", "Z"], ["zee", "Z"],
   // Hindi
@@ -113,21 +117,20 @@ function tokenChars(tok: string): { chars: string; fromSpeech: boolean } | null 
 /**
  * Extract the batch from one speech transcript.
  * `requireKeyword` true: the batch must follow "batch" (used for a full sentence like "Dolo batch 251TTF014").
- * `requireKeyword` false: the whole utterance is the batch (used when the app asks for the batch).
+ * `requireKeyword` false: the whole utterance is the batch (used when the app asks for the batch). When it
+ *   says "batch" / "B.No." first ("Batch number 251 TTF 014"), only the words after it are the batch.
+ *   Either way every word must be readable: one unclear word makes it incomplete (manual entry).
  */
 export function extractSpokenBatch(transcript: string, requireKeyword = true): SpokenBatch {
   const text = transcript.trim();
   const base = { transcript: text, candidate: "", ambiguous: [] as { index: number; char: string }[] };
   if (!text) return { ...base, status: "none" };
 
-  let tail: string;
-  if (requireKeyword) {
-    const m = text.match(KEYWORD);
-    if (!m || m.index === undefined) return { ...base, status: "none" };
-    tail = text.slice(m.index + m[0].length);
-  } else {
-    tail = text;
-  }
+  let tail = text;
+  const m = text.match(KEYWORD);
+  const keyed = !!m && m.index !== undefined;
+  if (keyed) tail = text.slice(m.index! + m[0].length);
+  else if (requireKeyword) return { ...base, status: "none" };
 
   // Read tokens after the keyword. A word that cannot be part of a batch ends it (keyword mode),
   // or makes the batch incomplete (whole-utterance mode: nothing unclear is silently dropped).
@@ -149,7 +152,7 @@ export function extractSpokenBatch(transcript: string, requireKeyword = true): S
   }
   if (unclear || repeat) return { ...base, status: "incomplete" }; // unclear or dangling: manual entry, never a guess
 
-  if (!parts.length) return { ...base, status: requireKeyword ? "incomplete" : "none" };
+  if (!parts.length) return { ...base, status: keyed ? "incomplete" : "none" };
   const candidate = parts.map((p) => p.chars).join("");
   const digits = (candidate.match(/[0-9]/g) ?? []).length;
   if (candidate.length < 4 || digits < 1) return { ...base, candidate, status: "incomplete" };

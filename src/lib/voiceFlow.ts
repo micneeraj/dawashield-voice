@@ -20,6 +20,12 @@ const ECHO_MIN_SENTENCE = 10;
 
 export const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
+/** Step trace for the voice checks. Does nothing unless a test page has set window.__voiceTrace. */
+export function voiceTrace(ev: string, data: Record<string, unknown> = {}): void {
+  const hook = (globalThis as { __voiceTrace?: (ev: string, data: Record<string, unknown>) => void }).__voiceTrace;
+  if (typeof hook === "function") { try { hook(ev, data); } catch { /* tracing never breaks the app */ } }
+}
+
 /** Opens the mic once the prompt has finished, plus CLIP_GAP_MS. Does nothing if superseded
  *  (the user tapped, held, or the screen closed) before that. */
 export async function listenAfter(prompt: Promise<void>, open: () => void, isCurrent: () => boolean, sleep: (ms: number) => Promise<void> = wait): Promise<void> {

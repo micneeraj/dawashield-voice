@@ -21,6 +21,7 @@
 // result RED or AMBER: that was the Dolo-650 / Micro Labs false scare.
 import type { AlertRecord, MatchInput, MatchResult } from "./types";
 import { levenshtein, nameTokens, namesMatch, normalizeBatch } from "./normalize";
+import { displayName } from "./displayName";
 import { companyKey, companyMatch, isConfident, type CompanyMatch } from "./entity";
 
 /** Well-known Indian brands -> generic, so "Dolo 650" and a "Paracetamol Tablets"
@@ -158,7 +159,7 @@ export function searchNames(query: string, records: AlertRecord[], common: strin
   for (const c of common) if (namesMatch(q, c)) add(c, c.toLowerCase().startsWith(q.toLowerCase()) ? 3 : 2);
   for (const r of records) {
     if (r.brand && namesMatch(q, r.brand)) add(cleanBrand(r.brand), 1);
-    else if (namesMatch(q, r.name)) add(shortName(r.name), 1);
+    else if (namesMatch(q, r.name)) add(shortName(displayName(r.name)), 1);
     if (out.size > 40) break;
   }
   return [...out.entries()]

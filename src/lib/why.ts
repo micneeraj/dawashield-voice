@@ -1,6 +1,7 @@
 // "Why this result?" — plain code only, no AI. Explains a RED / AMBER / GREY
 // result from the user's own fields, the matched CDSCO record and dataset meta.
 import { manufacturerEntity, namesMatch, normalizeBatch } from "./normalize";
+import { displayName } from "./displayName";
 import type { AlertRecord, DatasetMeta, MatchInput, MatchResult } from "./types";
 
 export type RowStatus = "match" | "different" | "missing";
@@ -21,7 +22,7 @@ export interface WhySearch {
 export function compareFields(input: MatchInput, r: AlertRecord): WhyRow[] {
   const rows: WhyRow[] = [];
   const st = (yours: string | undefined, ok: boolean): RowStatus => (!yours?.trim() ? "missing" : ok ? "match" : "different");
-  rows.push({ field: "name", yours: input.name, record: r.name + (r.brand ? ` (${r.brand})` : ""), status: st(input.name, namesMatch(input.name, r.name, r.brand)) });
+  rows.push({ field: "name", yours: input.name, record: displayName(r.name) + (r.brand ? ` (${r.brand})` : ""), status: st(input.name, namesMatch(input.name, r.name, r.brand)) });
   const b = normalizeBatch(input.batch);
   rows.push({ field: "batch", yours: input.batch, record: r.batch, status: st(input.batch, !!b && b === r.batchNorm) });
   const e = manufacturerEntity(input.manufacturer);

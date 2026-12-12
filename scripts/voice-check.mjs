@@ -1,4 +1,5 @@
-// Voice self-check on an iPhone-sized touch viewport, with a fake microphone and fake speech.
+// Voice self-check on iPhone 13 emulation, with a fake microphone and fake speech.
+// BROWSER=chromium (default) or BROWSER=webkit (the engine of an iPhone).
 //   Browser recognition (hi, en): a stand-in recogniser that hears "Dolo 650" when listening
 //     stops (on stop() or after 1.5 s of listening).
 //   Recording (pa, gu, mr, kn, ta): Chromium's fake microphone; the transcription request to
@@ -8,11 +9,20 @@
 //   (2) tap:   a tap during the welcome cuts the voice, then the mic opens.
 //   (3) hold:  a press-and-hold during the welcome cuts the voice at once, the mic opens at once,
 //              and releasing sends "Dolo 650" to matching. No long-press menu appears.
+//   (4) batch: the medicine is picked, ask_batch plays to its end, the mic opens by itself, the spoken
+//              batch reaches the confirm screen as 251TTF014.
+//   (5) unclear batch speech goes to manual entry, never a guessed value.
+//   (6) hi / en: iOS refuses browser recognition in the batch step ("not-allowed", as in home-screen
+//              apps): the batch is recorded and transcribed instead and still reaches the confirm screen.
+// WebKit on Windows has no getUserMedia or MediaRecorder (an iPhone has both): stand-ins that act like
+// iOS Safari (audio/mp4 only) are used there, and a hold is sent as touch pointer events (no CDP).
 // Run (after npm run build and vite preview): node scripts/voice-check.mjs http://localhost:4173
-import { chromium, devices } from "playwright";
+//                                             BROWSER=webkit node scripts/voice-check.mjs http://localhost:4173
+import { chromium, webkit, devices } from "playwright";
 
 const BASE = process.argv[2] || "http://localhost:4173";
 const LANGS = (process.env.LANGS || "hi,en,pa,gu,mr,kn,ta").split(",");
+const ENGINE = process.env.BROWSER === "webkit" ? "webkit" : "chromium";
 const EXPECT = "Dolo 650";
 const BATCH_VALUE = "251TTF014";
 // The demo batch 251TTF014 said in each app language: digits in that language, letters as letter names.
@@ -55,11 +65,35 @@ const PROBE = () => {
     if (!this.paused && this.currentTime < this.duration) log("clip-cut", { src: this.src });
     return pause.call(this);
   };
+  // WebKit on Windows lacks these; an iPhone has both. Stand-ins that act like iOS Safari (audio/mp4 only).
+  if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
+    const track = { stop() {} };
+    const stream = { getTracks: () => [track], getAudioTracks: () => [track] };
+    Object.defineProperty(navigator, "mediaDevices", { configurable: true, value: { getUserMedia: async () => stream } });
+    window.MediaRecorder = class {
+      static isTypeSupported(t) { return t.startsWith("audio/mp4"); }
+      constructor(_s, o) { this.mimeType = o?.mimeType || "audio/mp4"; this.state = "inactive"; }
+      chunk() { this.ondataavailable?.({ data: new Blob([new Uint8Array(1200)], { type: this.mimeType }) }); }
+      start() { this.state = "recording"; this.iv = setInterval(() => this.chunk(), 250); }
+      stop() {
+        if (this.state === "inactive") return;
+        this.state = "inactive";
+        clearInterval(this.iv);
+        setTimeout(() => { this.chunk(); this.onstop?.(); }, 0);
+      }
+    };
+  }
   const gum = navigator.mediaDevices?.getUserMedia?.bind(navigator.mediaDevices);
   if (gum) navigator.mediaDevices.getUserMedia = (c) => { log("mic-open", { how: "record" }); return gum(c); };
   // Stand-in browser recogniser (hi / en): hears "Dolo 650" when it stops, or after 1.5 s.
+  // window.__srRefuse = "not-allowed": refuses like iOS in a home-screen app (error, then end).
   class FakeRecognition {
     start() {
+      if (window.__srRefuse) {
+        log("sr-refused", { error: window.__srRefuse });
+        setTimeout(() => { this.onerror?.({ error: window.__srRefuse }); this.onend?.(); }, 300);
+        return;
+      }
       log("mic-open", { how: "browser" });
       this.done = false;
       this.timer = setTimeout(() => this.finish(), 1500);
@@ -104,7 +138,7 @@ async function fakeGemini(ctx) {
 
 async function newPage(browser, lang) {
   heard = EXPECT; // each page starts by hearing the medicine
-  const ctx = await browser.newContext({ ...devices["iPhone 13"], permissions: ["microphone"], hasTouch: true });
+  const ctx = await browser.newContext(ENGINE === "chromium" ? { ...devices["iPhone 13"], permissions: ["microphone"], hasTouch: true } : { ...devices["iPhone 13"] });
   await ctx.addInitScript((l) => {
     localStorage.setItem("ds-ui-lang", l);
     if (l === "hi" || l === "en") localStorage.setItem("ds-lang", l);
@@ -127,6 +161,18 @@ async function touchAt(cdp, x, y, holdMs) {
   await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
 }
 
+// WebKit has no CDP: a finger press and release on the mic, as touch pointer events.
+async function pointerHold(page, holdMs) {
+  const send = (type) => page.evaluate((t) => {
+    const el = document.querySelector("[data-testid=mic]");
+    const r = el.getBoundingClientRect();
+    el.dispatchEvent(new PointerEvent(t, { bubbles: true, cancelable: true, pointerType: "touch", pointerId: 7, isPrimary: true, button: 0, clientX: r.x + r.width / 2, clientY: r.y + r.height / 2 }));
+  }, type);
+  await send("pointerdown");
+  await sleep(holdMs);
+  await send("pointerup");
+}
+
 async function micCenter(page) {
   const box = await page.getByTestId("mic").boundingBox();
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
@@ -140,9 +186,9 @@ async function waitMatch(page, timeout = 60000) {
   return { ok: options.some((o) => o.includes("Dolo")), options, transcript };
 }
 
-async function batchStep(page, lang, phrase = BATCH_SAID[lang], confirmTimeout = 60000) {
+async function batchStep(page, lang, phrase = BATCH_SAID[lang], confirmTimeout = 60000, refuse = "") {
   heard = phrase;
-  await page.evaluate((h) => { window.__heard = h; }, phrase);
+  await page.evaluate(({ h, r }) => { window.__heard = h; window.__srRefuse = r; }, { h: phrase, r: refuse });
   await page.evaluate(() => { window.__log.length = 0; });
   await page.getByTestId("option").first().click();
   const micReady = await page.getByTestId("batch-mic").waitFor({ timeout: 20000 }).then(() => true).catch(() => false);
@@ -152,6 +198,20 @@ async function batchStep(page, lang, phrase = BATCH_SAID[lang], confirmTimeout =
   const open = log.find((x) => x.ev === "mic-open" && (!askEnd || x.t >= askEnd.t));
   const confirmed = await page.waitForFunction((v) => [...document.querySelectorAll("input")].some((i) => i.value === v), BATCH_VALUE, { timeout: confirmTimeout }).then(() => true).catch(() => false);
   return { micReady, micAfterPromptMs: askEnd && open ? Math.round(open.t - askEnd.t) : null, confirmed };
+}
+
+// (6) iOS refuses browser recognition in the batch step: record + transcribe must still reach the confirm screen.
+async function refusedBatchStep(browser, lang) {
+  const { ctx, page } = await newPage(browser, lang);
+  try {
+    await page.getByTestId("speak-btn").click();
+    await waitMatch(page);
+    const r = await batchStep(page, lang, BATCH_SAID[lang], 60000, "not-allowed");
+    const log = await logOf(page);
+    return { ...r, refused: log.some((x) => x.ev === "sr-refused"), recorded: log.some((x) => x.ev === "mic-open" && x.how === "record") };
+  } finally {
+    await ctx.close();
+  }
 }
 
 // Unclear batch speech: must not reach the confirm screen with any batch value (manual entry or error card instead).
@@ -197,6 +257,7 @@ async function run(browser, lang) {
     }
   }
   res.unclear = await unclearBatchStep(browser, lang);
+  if (lang === "hi" || lang === "en") res.refused = await refusedBatchStep(browser, lang);
   // (2) tap during the welcome
   {
     const { ctx, page } = await newPage(browser, lang);
@@ -229,12 +290,12 @@ async function run(browser, lang) {
   {
     const { ctx, page } = await newPage(browser, lang);
     try {
-      const cdp = await ctx.newCDPSession(page);
+      const cdp = ENGINE === "chromium" ? await ctx.newCDPSession(page) : null;
       await page.getByTestId("speak-btn").click();
       await sleep(1000);
       const c = await micCenter(page);
       const pressAt = await page.evaluate(() => performance.now());
-      const hold = touchAt(cdp, c.x, c.y, 1600);
+      const hold = cdp ? touchAt(cdp, c.x, c.y, 1600) : pointerHold(page, 1600);
       await sleep(900);
       const mid = await logOf(page);
       await hold;
@@ -265,9 +326,9 @@ async function run(browser, lang) {
   return res;
 }
 
-const browser = await chromium.launch({
-  args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", "--autoplay-policy=no-user-gesture-required"],
-});
+const browser = ENGINE === "chromium"
+  ? await chromium.launch({ args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", "--autoplay-policy=no-user-gesture-required"] })
+  : await webkit.launch();
 const out = [];
 try {
   for (const lang of LANGS) {
@@ -283,9 +344,12 @@ for (const r of out) {
   if (!r.wait?.match || !(r.wait.micOpenedAfterMs >= 350)) bad.push(`${r.lang} (1) wait`);
   if (!r.batch?.micReady || !(r.batch.micAfterPromptMs >= 350) || !r.batch.confirmed) bad.push(`${r.lang} (4) batch`);
   if (!r.unclear || r.unclear.guessed) bad.push(`${r.lang} (5) unclear batch guessed`);
+  if ((r.lang === "hi" || r.lang === "en") && !(r.refused?.refused && r.refused.recorded && r.refused.confirmed)) bad.push(`${r.lang} (6) refused recognition`);
   if (!r.tap?.micOpened || !(r.tap.voiceCutMs != null) || r.tap.welcomeFinishedAnyway) bad.push(`${r.lang} (2) tap`);
   // A hold is recognised at 400 ms by definition, so the voice is cut and the mic opens at about 400 ms (allow 150 ms for the device).
   if (!r.hold?.match || r.hold.voiceCutMs == null || r.hold.voiceCutMs > 550 || !(r.hold.micOpenMs <= 550) || r.hold.welcomeFinishedAnyway || !r.hold.menuBlocked || r.hold.touchAction !== "none") bad.push(`${r.lang} (3) hold`);
 }
-console.log(bad.length ? `FAILED: ${bad.join("; ")}` : `ALL PASSED: ${out.length} languages x 3 checks`);
+const passed = out.filter((r) => !bad.some((b) => b.startsWith(`${r.lang} `))).length;
+console.log(`${ENGINE}: ${passed}/${out.length} languages passed`);
+console.log(bad.length ? `FAILED: ${bad.join("; ")}` : `ALL PASSED (${ENGINE}): ${out.length} languages x wait, tap, hold, batch, unclear batch${LANGS.some((l) => l === "hi" || l === "en") ? ", refused recognition (hi, en)" : ""}`);
 process.exitCode = bad.length ? 1 : 0;

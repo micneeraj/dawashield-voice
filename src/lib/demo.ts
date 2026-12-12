@@ -2,6 +2,7 @@
 // (expiry after December 2026), picked from the loaded dataset. Plain code.
 import { parseExpiry } from "./expiry";
 import type { AlertRecord } from "./types";
+import { displayName } from "./displayName";
 
 export const DEMO_AFTER = new Date(2026, 11, 31, 23, 59, 59);
 
@@ -30,7 +31,7 @@ export function demoInputs(records: AlertRecord[]): DemoInput[] {
   for (const b of DEMO_BATCHES) {
     const r = records.find((x) => x.batchNorm === b);
     if (!r) continue;
-    const short = r.name.split(/\s+/)[0].replace(/[^A-Za-z]/g, "");
+    const short = displayName(r.name).split(/\s+/)[0].replace(/[^A-Za-z]/g, "");
     out.push({ name: r.name, batch: r.batch, manufacturer: r.manufacturerName || r.manufacturer, short });
   }
   return out;

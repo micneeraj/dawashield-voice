@@ -2,6 +2,7 @@
 // gu-IN, mr-IN, kn-IN, ta-IN for the online regional languages. With the Hindi
 // language pack installed Chrome recognises Hindi on the device, offline.
 import { LANG_NAMES, type AppLang } from "./i18n";
+import { voiceTrace } from "./voiceFlow";
 
 type SR = {
   lang: string;
@@ -22,6 +23,12 @@ const Ctor = (G as unknown as { SpeechRecognition?: SRCtor; webkitSpeechRecognit
   (G as { webkitSpeechRecognition?: SRCtor }).webkitSpeechRecognition;
 
 export const speechSupported = !!Ctor;
+
+/** After a recognition error, the longest we wait for its "end" before finishing anyway. */
+export const END_AFTER_ERROR_MS = 1000;
+/** After stop() was called, the longest we wait for the browser's "end" before finishing anyway.
+ *  Without it a recogniser that never ends leaves the mic "on" and later taps are ignored until a page refresh. */
+export const END_AFTER_STOP_MS = 3000;
 
 export interface Listener {
   stop(): void;
@@ -65,7 +72,22 @@ export async function listen(
     }
   }
   let text = "";
+  /** The last result the browser reported was final (not interim). */
+  let finalSeen = false;
   let err: string | undefined;
+  let ended = false;
+  let endGuard: ReturnType<typeof setTimeout> | undefined;
+  const end = () => {
+    if (ended) return;
+    ended = true;
+    clearTimeout(endGuard);
+    // After an error, words that were never finalised are interim guesses ("Dollar 650"): report the
+    // error instead, so the app retries or records rather than treating them as what the user said.
+    const heard = err && !finalSeen ? "" : text.trim();
+    const error = heard ? undefined : err || "no-speech";
+    voiceTrace("sr-end", { text: heard, interimDropped: heard === "" && !!text.trim(), error });
+    onEnd(heard, error);
+  };
   rec.onresult = (e) => {
     let t = "";
     let final = false;
@@ -74,19 +96,43 @@ export async function listen(
       final = e.results[i].isFinal;
     }
     text = t;
+    finalSeen = final;
+    voiceTrace("sr-result", { text: t, final });
     onText(t, final);
   };
   rec.onerror = (e) => {
     err = e.error;
+    voiceTrace("sr-error", { error: e.error });
+    // WebKit can report an error and never send "end": finish anyway, so the mic is never left open.
+    clearTimeout(endGuard);
+    endGuard = setTimeout(() => {
+      if (ended) return;
+      voiceTrace("sr-end-missing", { error: e.error });
+      try { rec.abort(); } catch { /* already stopped */ }
+      end();
+    }, END_AFTER_ERROR_MS);
   };
-  rec.onend = () => onEnd(text.trim(), text ? undefined : err || "no-speech");
+  rec.onend = end;
   try {
     rec.start();
-  } catch {
+    voiceTrace("sr-start", { lang: code });
+  } catch (e) {
+    voiceTrace("sr-start-failed", { error: String((e as Error)?.name ?? e) });
     onEnd("", "start-failed");
     return null;
   }
-  return { stop: () => rec.stop() };
+  return {
+    stop: () => {
+      try { rec.stop(); } catch { /* already stopped */ }
+      clearTimeout(endGuard);
+      endGuard = setTimeout(() => {
+        if (ended) return;
+        voiceTrace("sr-end-missing-after-stop");
+        try { rec.abort(); } catch { /* already stopped */ }
+        end(); // the user asked to stop: the words heard so far are what they said
+      }, END_AFTER_STOP_MS);
+    },
+  };
 }
 
 /** Pure: browser recognition errors that mean "this browser can't do it here",

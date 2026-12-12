@@ -3,7 +3,7 @@
 //   - reads the text printed on a strip photo,
 //   - explains an official record in simple words / answers follow-up questions.
 // AI never decides a result colour and never writes a safety message.
-import { getGenerativeModel, InferenceMode, type ChatSession } from "firebase/ai";
+import { getGenerativeModel, ThinkingLevel, InferenceMode, type ChatSession } from "firebase/ai";
 import { ai, CLOUD_MODEL, TRANSCRIBE_MODEL } from "./firebase";
 import { parseCandidates } from "./json";
 import { compareReads, mergeLabels, needsCheck, needsCloserPhoto, parseStripRead, preferCrop, type LabelReading, type StripRead } from "./label";
@@ -104,7 +104,7 @@ export function transcribePrompt(lang: string): string {
 export async function transcribeAudio(clip: Blob, lang: string): Promise<AiText<string>> {
   const t0 = performance.now();
   const part = await filePart(clip, geminiAudioMime(clip.type));
-  const ask = (model: string) => getGenerativeModel(ai, { model, generationConfig: { temperature: 0 } }).generateContent([transcribePrompt(lang), part]);
+  const ask = (model: string) => getGenerativeModel(ai, { model, generationConfig: { temperature: 0, thinkingConfig: { thinkingLevel: ThinkingLevel.MINIMAL } } }).generateContent([transcribePrompt(lang), part]);
   // Flash-Lite: plain transcription needs no reasoning and answers in ~2 s; Flash if it fails.
   let res;
   try { res = await ask(TRANSCRIBE_MODEL); } catch { res = await ask(CLOUD_MODEL); }
