@@ -21,7 +21,7 @@ export default function Home() {
 
   const alerts = items.filter((i) => i.lastCheck && i.lastCheck.level !== "GREY").length;
   const expiring = items.filter((i) => ["soon", "expired"].includes(expiryStatus(i.expiry))).length;
-  const startVoice = () => { say("welcome"); go({ name: "voice" }); };
+  const startVoice = () => { void say("welcome"); go({ name: "voice" }); };
 
   const OPTIONS = [
     { key: "speak" as const, icon: Mic, onClick: startVoice, testId: "speak-btn" },

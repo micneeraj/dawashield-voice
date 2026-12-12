@@ -64,10 +64,13 @@ describe("mixed-language speech and characters spoken one by one", () => {
     expect(sb.candidate).toBe("251TTF014");
   });
 
-  it("a lowercase spoken word is never turned into batch letters: incomplete", () => {
-    const sb = extractSpokenBatch("batch 251 tee tee ef");
+  it("a lowercase non-batch word ends the batch: incomplete, never guessed", () => {
+    const sb = extractSpokenBatch("batch 251 expiry");
     expect(sb.candidate).toBe("251");
     expect(sb.status).toBe("incomplete");
+  });
+  it("spoken letter names are batch letters (tee tee ef = TTF)", () => {
+    expect(extractSpokenBatch("batch 251 tee tee ef zero one four").candidate).toBe("251TTF014");
   });
 });
 
@@ -121,5 +124,47 @@ describe("the transcript is always kept as heard", () => {
   it("returns the exact speech text, untouched", () => {
     const text = "Dolo batch 251TTF014";
     expect(extractSpokenBatch(text).transcript).toBe(text);
+  });
+});
+
+// The demo batch 251TTF014, said in each app language (digits in that language, the letters as letter names).
+describe("batch numbers in all 7 languages", () => {
+  const SAID: Record<string, string> = {
+    en: "two five one tee tee ef zero one four",
+    hi: "दो पाँच एक टी टी एफ शून्य एक चार",
+    pa: "ਦੋ ਪੰਜ ਇੱਕ ਟੀ ਟੀ ਐਫ ਸਿਫ਼ਰ ਇੱਕ ਚਾਰ",
+    gu: "બે પાંચ એક ટી ટી એફ શૂન્ય એક ચાર",
+    mr: "दोन पाच एक टी टी एफ शून्य एक चार",
+    kn: "ಎರಡು ಐದು ಒಂದು ಟಿ ಟಿ ಎಫ್ ಸೊನ್ನೆ ಒಂದು ನಾಲ್ಕು",
+    ta: "இரண்டு ஐந்து ஒன்று டி டி எஃப் பூஜ்யம் ஒன்று நான்கு",
+  };
+  for (const [lang, phrase] of Object.entries(SAID)) {
+    it(`${lang}: the spoken batch reaches the exact value 251TTF014`, () => {
+      const sb = extractSpokenBatch(phrase, false);
+      expect(sb.candidate).toBe("251TTF014");
+      expect(sb.status).toBe("ok");
+    });
+  }
+  it("English letter names with 'double' repeat the letter", () => {
+    expect(extractSpokenBatch("two five one double tee ef zero one four", false).candidate).toBe("251TTF014");
+    expect(extractSpokenBatch("दो पाँच एक डबल टी एफ शून्य एक चार", false).candidate).toBe("251TTF014");
+  });
+  it("digits written in native script are read as digits (२५१ = 251)", () => {
+    expect(extractSpokenBatch("२५१ टी टी एफ ०१४", false).candidate).toBe("251TTF014");
+  });
+  it("unclear batch speech goes to manual entry (incomplete), never a guessed value", () => {
+    const unclear = [
+      "दो पाँच एक", // too short
+      "दो पाँच एक टी टी एफ कुछ", // an unknown word in the batch
+      "two five one tee tee ef banana", // an unknown word
+      "two five one double", // dangling "double"
+      "",
+      "बस यूँ ही",
+    ];
+    for (const u of unclear) {
+      const sb = extractSpokenBatch(u, false);
+      expect(sb.status, u).not.toBe("ok");
+      expect(sb.status, u).not.toBe("ambiguous");
+    }
   });
 });

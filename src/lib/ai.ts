@@ -113,6 +113,29 @@ export async function transcribeAudio(clip: Blob, lang: string): Promise<AiText<
   return { value: res.response.text().replace(/^["“”']+|["“”']+$/g, "").trim(), source: "cloud", ms };
 }
 
+/** Batch numbers: digits and letters, said in the speaker's own language. The transcript is the characters only. */
+export function batchPrompt(lang: string): string {
+  const name = SPEECH_LANG[lang] ?? "English";
+  return (
+    `Transcribe this short audio clip exactly. The speaker is in India, speaking ${name}, and reads a medicine batch number: ` +
+    `digits and letters, possibly spelled out in words. Write digits as 0-9 (number words in ${name} become digits). ` +
+    `Write each spoken letter name as one capital Latin letter (for example T, F, B), keeping the exact order. ` +
+    `Never guess, correct or fill in a character that is not clearly spoken. Reply with only the characters, nothing else. ` +
+    `If there is no speech, reply with nothing.`
+  );
+}
+
+export async function transcribeBatch(clip: Blob, lang: string): Promise<AiText<string>> {
+  const t0 = performance.now();
+  const part = await filePart(clip, geminiAudioMime(clip.type));
+  const ask = (model: string) => getGenerativeModel(ai, { model, generationConfig: { temperature: 0 } }).generateContent([batchPrompt(lang), part]);
+  let res;
+  try { res = await ask(TRANSCRIBE_MODEL); } catch { res = await ask(CLOUD_MODEL); }
+  const ms = Math.round(performance.now() - t0);
+  trace.push({ task: "transcribe", source: "cloud", ms });
+  return { value: res.response.text().replace(/^["“”']+|["“”']+$/g, "").trim(), source: "cloud", ms };
+}
+
 async function filePart(file: Blob, mimeType?: string) {
   const data = await new Promise<string>((resolve, reject) => {
     const r = new FileReader();

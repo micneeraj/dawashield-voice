@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { Lang } from "./content/messages";
 import { UI, type UIKey } from "./content/ui";
 import { loadDataset, syncIfNewer, recheckCabinet, expiryReminders, flushQueue, type Dataset } from "./lib/sync";
@@ -90,7 +90,10 @@ interface Ctx {
   setVoice(v: "female" | "male"): void;
   muted: boolean;
   setMuted(m: boolean): void;
-  say(clip: string): void;
+  /** Speaks a clip. Resolves when it has really finished (or at once when muted / missing). */
+  say(clip: string): Promise<void>;
+  /** The most recent clip, still playing or already finished. Listening starts after it. */
+  afterSpeech(): Promise<void>;
   online: boolean;
   dataset: Dataset | null;
   /** Dataset meta, available before the full record list (small file, loaded first). */
@@ -152,7 +155,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const setMuted = (m: boolean) => { setMutedS(m); write("ds-muted", m ? "1" : "0"); };
   const t = useCallback((k: UIKey) => UI[k][lang], [lang]);
   const clipLang: AppLang = regionalActive ? uiLang : lang;
-  const say = useCallback((clip: string) => void playClip(clip, clipLang, voice, muted, regionalActive ? { texts: regionalDict?.dict.clips, mode: isRegional(uiLang) ? regionalVoiceMode[uiLang] ?? "browser" : "browser" } : undefined), [clipLang, voice, muted, regionalActive, regionalDict, uiLang, regionalVoiceMode]);
+  const lastSpeech = useRef<Promise<void>>(Promise.resolve());
+  const say = useCallback((clip: string): Promise<void> => {
+    const p = playClip(clip, clipLang, voice, muted, regionalActive ? { texts: regionalDict?.dict.clips, mode: isRegional(uiLang) ? regionalVoiceMode[uiLang] ?? "browser" : "browser" } : undefined);
+    lastSpeech.current = p;
+    return p;
+  }, [clipLang, voice, muted, regionalActive, regionalDict, uiLang, regionalVoiceMode]);
+  const afterSpeech = useCallback(() => lastSpeech.current, []);
   useEffect(() => {
     if (!regionalActive) { setRegionalVoiceOk(true); return; }
     if (isRegional(uiLang) && isPrerecorded(regionalVoiceMode[uiLang])) { setRegionalVoiceOk(true); return; }
@@ -221,7 +230,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo<Ctx>(() => ({
-    lang, setLang, uiLang, setUiLang, regionalActive, regionalFallback, regionalAvailable, regionalDict, regionalVoiceOk, t, voice, setVoice, muted, setMuted, say, online, dataset, dataMeta: dataset?.meta ?? metaFirst, syncing, sync, download,
+    lang, setLang, uiLang, setUiLang, regionalActive, regionalFallback, regionalAvailable, regionalDict, regionalVoiceOk, t, voice, setVoice, muted, setMuted, say, afterSpeech, online, dataset, dataMeta: dataset?.meta ?? metaFirst, syncing, sync, download,
     screen: stack[stack.length - 1],
     go: (s) => {
       setStack((st) => (s.name === "home" ? [s] : [...st, s]));
@@ -233,7 +242,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     cabinetVersion, bumpCabinet: () => setCV((v) => v + 1),
     lastAi, noteAi: setLastAi,
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }), [lang, uiLang, regionalActive, regionalFallback, regionalAvailable, regionalDict, regionalVoiceOk, t, voice, muted, say, online, dataset, metaFirst, syncing, sync, download, stack, check, cabinetVersion, lastAi]);
+  }), [lang, uiLang, regionalActive, regionalFallback, regionalAvailable, regionalDict, regionalVoiceOk, t, voice, muted, say, afterSpeech, online, dataset, metaFirst, syncing, sync, download, stack, check, cabinetVersion, lastAi]);
 
   return <C.Provider value={value}>{children}</C.Provider>;
 }
