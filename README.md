@@ -41,7 +41,7 @@ CDSCO, India's drug regulator, and the state drug labs publish lists of medicine
 | 3 | **Works offline on any phone** | Installable PWA; full dataset in IndexedDB (~0.5 MB download); matching is pure rule-based code. Gemini Nano / Flash are extras, with capability detection and fallback |
 | 4 | **Honest, sourced results** | RED / AMBER / GREY with CDSCO alert month, official link and record ID on every answer; "Verified" badge on hand-checked records; "Official data checked up to" + "Last updated" |
 | 5 | **Company entity resolution** | Normalised names, alias table, token-set similarity with a confidence score |
-| 6 | **Home medicine cabinet** | Saved medicines are re-checked **daily**; opt-in **web push** even when the app is closed (flagged batches + expiry ~5 days before); calendar (.ics) fallback |
+| 6 | **Home medicine cabinet** | Saved medicines are re-checked by a pipeline **built to run daily at 07:00 IST**; opt-in **web push** even when the app is closed (flagged batches + expiry ~5 days before); calendar (.ics) fallback |
 | 7 | **Family alerts** | WhatsApp message, or optional push to a family member's phone after they accept an invite link |
 | 8 | **Report it** | Pre-filled CDSCO complaint (email, toll-free) and PvPI; "Report a wrong result" (no personal data) |
 | 9 | **Try a demo** | Real RED batches 251TTF014, P03524, 054A003 from the official list |
@@ -79,7 +79,7 @@ Full details and diagrams: **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**: dat
 
 ```mermaid
 flowchart LR
-  CDSCO[(CDSCO portal + PDFs)] --> GHA[GitHub Actions daily<br/>fetch · validate · keep last good]
+  CDSCO[(CDSCO portal + PDFs)] --> GHA[GitHub Actions, built to run daily at 07:00 IST<br/>fetch · validate · keep last good]
   GHA --> HOST[Firebase Hosting<br/>nsq.json · meta.json]
   GHA -- FCM push --> PHONE
   HOST --> PHONE[Phone PWA<br/>IndexedDB · rules engine]
@@ -102,7 +102,7 @@ Every AI answer shows **"On this device"** or **"Cloud"**, taken from the SDK's 
 
 - **Official CDSCO only:** the public NSQ/spurious alert portal ([cdscoonline.gov.in/CDSCO/viewPublicNSQDrug](https://cdscoonline.gov.in/CDSCO/viewPublicNSQDrug)) and monthly alert PDFs on [cdsco.gov.in](https://cdsco.gov.in/opencms/opencms/en/Notifications/Alerts/).
 - **Coverage:** **4,488 records** (4,438 NSQ, 50 spurious), alert months **October 2024 to October 2026** (fixed start, end moves forward; historical records are never dropped without a documented correction in [`data/corrections.json`](data/corrections.json)); **55 checked by hand** ([`data/verified_records.csv`](data/verified_records.csv)). Reconciliation of the October 2026 import: [`docs/RECONCILIATION.md`](docs/RECONCILIATION.md).
-- **Daily pipeline** ([`.github/workflows/dataset.yml`](.github/workflows/dataset.yml)): fetch → parse → normalise → dedupe → **validate** ([`data/validate.py`](data/validate.py)). If the source is down or the parse looks wrong (sharp record drop, missing fields, month going backwards), the last good data is kept and the failure is logged in [`data/pipeline_log.json`](data/pipeline_log.json). Added records are listed in [`data/CHANGELOG.md`](data/CHANGELOG.md).
+- **Pipeline, built to run daily at 07:00 IST** ([`.github/workflows/dataset.yml`](.github/workflows/dataset.yml)): fetch → parse → normalise → dedupe → **validate** ([`data/validate.py`](data/validate.py)). If the source is down or the parse looks wrong (sharp record drop, missing fields, month going backwards), the last good data is kept and the failure is logged in [`data/pipeline_log.json`](data/pipeline_log.json). Added records are listed in [`data/CHANGELOG.md`](data/CHANGELOG.md). In this repo the scheduled run is off; the hosted site is refreshed from the main deployment.
 
 ## Evaluation
 
@@ -122,19 +122,16 @@ Every AI answer shows **"On this device"** or **"Cloud"**, taken from the SDK's 
 | Push alerts with the app fully closed | **NOT VERIFIED** on real devices (unit and logic checks only) |
 | Cloud Gemini explanation and strip-photo reading | **Verified on a real iPhone** (mobile data, 25 Nov 2026). The automated laptop retest is pending. See [`docs/HYBRID-AI.md`](docs/HYBRID-AI.md) |
 | On-device Gemini Nano photo reading | **Not verified.** One desktop Chrome attempt showed "On this device" but returned 0% confidence fields |
-| Unit tests | 250 app tests passing; 20 pipeline tests passing (`python -I -m unittest discover -s data -p "test_*.py"`) |
+| Unit tests | 530 app tests passing (Vitest) + 20 pipeline tests passing = 550 total (`python -I -m unittest discover -s data -p "test_*.py"`) |
 
 ## Real-World Voice Validation
 
-DawaShield was tested by four family members on their own phones, using live voice in Hindi, English and Punjabi. One participant was aged 60+.
+**Informal user test: 16 of 16 people completed a spoken medicine-and-batch check on real phones (Hindi, English, Punjabi, Kannada and Tamil). Informal, not a controlled study.** Details: [`docs/USER_TEST.md`](docs/USER_TEST.md).
 
-- Participants: 4
-- Successful medicine batch checks: 4/4
-- Task completion rate: 100%
-- Manual typing required: None
-- Developer assistance required: None
+- **Wider test, December 2026:** 16 people (family members and colleagues), all 16 completed the check by voice. Observed by the builder.
+- **First test, 26 Nov 2026:** four family members, one aged 60+, live voice in Hindi, English and Punjabi. 4/4 completed, no manual typing, no developer assistance.
 
-This was an initial, informal test, observed by the builder. It shows that an end-to-end, voice-first medicine batch check is feasible. Larger testing with wider language and accent coverage is planned.
+Both tests were informal and observed by the builder. They show that an end-to-end, voice-first medicine batch check is feasible. Larger, more formal testing with wider language and accent coverage is planned.
 
 ## What works where
 
@@ -150,13 +147,13 @@ This was an initial, informal test, observed by the builder. It shows that an en
 ## Limits (honest)
 
 - **Grey is not safe.** CDSCO lists come out about a month late, not every state reports every month, most batches are never tested, and counterfeits can copy a real batch number.
-- **Not yet proven:** accuracy on real strip photos (no labelled photos yet), and with real regional-language speakers. Not yet tested beyond 4 family members.
+- **Not yet proven:** accuracy on real strip photos (no labelled photos yet), and with a formal study of real regional-language speakers. The voice tests so far were informal: 16 people, observed by the builder.
 - Matching cases are real records plus generated variants; generated cases are labelled as such.
 - Regional languages need internet. **Most Punjabi, Gujarati, Marathi, Kannada and Tamil translations were AI-assisted, then back-translated by the same model** (Punjabi keeps its partial Sarvam AI cache), and 11 non-safety UI strings per language were machine-translated by Gemini Flash-Lite and are not yet human-reviewed, then held to the plain-code meaning check (all 139 safety strings pass in every language). Because the back-translation is not independent, **review by native speakers is recommended**. Sheets: `i18n/manual/*.tsv`, `i18n/review/*.csv`.
 - Voices: Hindi and English use recorded Sarvam AI clips. Punjabi and Kannada use recorded Gemini TTS clips for some messages (the rest use the browser voice). Gujarati, Marathi and Tamil use the browser's built-in speech. If the device has no voice for a language, the app shows text only with a small note, never a wrong-language voice.
 - Gemini Nano only runs on supported desktop Chrome; on phones, photo reading needs the internet. Offline voice input needs the browser's Hindi speech pack. **The match itself always works offline.**
 - Push needs a browser that supports web push; on iPhone only when installed to the home screen. The calendar file is the fallback.
-- New data reaches the live site daily only when the `FIREBASE_SERVICE_ACCOUNT` secret is set in GitHub.
+- New data reaches the live site on the scheduled run only when the `FIREBASE_SERVICE_ACCOUNT` secret is set in GitHub.
 
 ## Privacy
 
@@ -176,7 +173,7 @@ npm run i18n           # build-time regional translations + voice (SARVAM_API_KE
 npm run add-photo -- strip.jpg "Dolo 650" DOBS4518 "11/2027" "Micro Labs"   # add a labelled eval photo
 ```
 
-Firebase project `dawashield-hybrid-3023` (free Spark plan): Hosting, Firestore, anonymous Auth, Cloud Messaging, Firebase AI Logic with App Check (reCAPTCHA Enterprise key in `VITE_RECAPTCHA_SITE_KEY`). For the daily deploy + push, add a service-account key as the GitHub secret `FIREBASE_SERVICE_ACCOUNT`.
+Firebase project `dawashield-hybrid-3023` (free Spark plan): Hosting, Firestore, anonymous Auth, Cloud Messaging, Firebase AI Logic with App Check (reCAPTCHA Enterprise key in `VITE_RECAPTCHA_SITE_KEY`). For the scheduled deploy + push (built to run daily at 07:00 IST), add a service-account key as the GitHub secret `FIREBASE_SERVICE_ACCOUNT`.
 
 ## Credits
 
