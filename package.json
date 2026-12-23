@@ -21,8 +21,9 @@
     "add-photo": "node scripts/add-photo.mjs"
   },
   "dependencies": {
-    "@fontsource-variable/noto-sans-devanagari": "^5.3.0",
-    "@fontsource-variable/plus-jakarta-sans": "^5.3.0",
+    "@fontsource/atkinson-hyperlegible-next": "^5.3.1",
+    "@fontsource/mukta": "^5.3.1",
+    "@fontsource/tiro-devanagari-hindi": "^5.3.1",
     "dexie": "^4.4.7",
     "firebase": "^13.3.0",
     "framer-motion": "^14.14.0",

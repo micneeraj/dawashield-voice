@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { AnimatePresence, MotionConfig } from "framer-motion";
-import { Home as HomeIcon, Package, Settings as SettingsIcon, Users, Volume2, VolumeX } from "lucide-react";
+import { Home as HomeIcon, Package, Settings as SettingsIcon, Users } from "lucide-react";
 import { useApp, type Screen } from "./state";
 import { StatusPill, cx } from "./components/ui";
 import { LogoMark } from "./components/Logo";
@@ -17,36 +17,7 @@ import Report from "./screens/Report";
 import { FirstRun, How, Invite, Transparency, Why } from "./screens/Pages";
 import { Welcome } from "./components/Welcome";
 import { WELCOME_KEY } from "./lib/profile";
-import { LanguageButton, RegionalFallbackBanner, RegionalNoVoiceNote, TranslationLayer } from "./components/Language";
-
-function Header() {
-  const { t, lang, muted, setMuted, go } = useApp();
-  return (
-    <header className="sticky top-0 z-20 border-b border-line/60 bg-paper/90 px-4 pb-2.5 pt-[max(14px,env(safe-area-inset-top))] backdrop-blur-md">
-     <div className="flex items-center gap-2">
-      <button onClick={() => go({ name: "home" })} className="flex min-h-14 min-w-0 flex-1 items-center gap-2.5 rounded-2xl pr-2" aria-label={t("home")}>
-        <LogoMark size={38} />
-        <span className="flex min-w-0 flex-col items-start text-left leading-tight">
-          <span className="text-[20px] font-bold tracking-tight text-brand-900">{lang === "hi" ? "दवा कवच" : "DawaShield"}</span>
-          <span className="text-[12px] font-medium text-brand-600">{lang === "hi" ? "सरकारी चेतावनी जाँच" : "CDSCO alert check"}</span>
-        </span>
-      </button>
-      <div className="ml-auto flex items-center gap-1.5">
-        <button
-          onClick={() => setMuted(!muted)}
-          className="grid h-12 w-12 place-items-center rounded-2xl text-brand-800 hover:bg-brand-50"
-          aria-label={t("sound")}
-          aria-pressed={!muted}
-        >
-          {muted ? <VolumeX size={22} /> : <Volume2 size={22} />}
-        </button>
-        <LanguageButton />
-      </div>
-     </div>
-     <div className="mt-1.5 flex"><StatusPill /></div>
-    </header>
-  );
-}
+import { TranslationLayer } from "./components/Language";
 
 const TABS: { name: Screen["name"]; icon: typeof HomeIcon; key: "home" | "cabinetShort" | "family" | "settings" }[] = [
   { name: "home", icon: HomeIcon, key: "home" },
@@ -58,7 +29,7 @@ const TABS: { name: Screen["name"]; icon: typeof HomeIcon; key: "home" | "cabine
 function BottomNav() {
   const { screen, go, t } = useApp();
   return (
-    <nav className="sticky bottom-0 z-20 border-t border-line bg-white/95 px-2 pb-[max(8px,env(safe-area-inset-bottom))] pt-1.5 backdrop-blur-md" aria-label="Main">
+    <nav className="sticky bottom-0 z-20 border-t border-line bg-paper px-2 pb-[max(8px,env(safe-area-inset-bottom))] pt-1" aria-label="Main">
       <ul className="grid grid-cols-[repeat(4,minmax(min-content,1fr))] gap-x-1">
         {TABS.map(({ name, icon: Icon, key }) => {
           const active = screen.name === name;
@@ -68,12 +39,12 @@ function BottomNav() {
                 onClick={() => go(name === "home" ? { name: "home" } : ({ name } as Screen))}
                 aria-current={active ? "page" : undefined}
                 className={cx(
-                  "flex min-h-14 w-full flex-col items-center justify-center gap-0.5 rounded-2xl px-0.5 text-center font-semibold nav-label transition",
-                  active ? "text-brand-700" : "text-muted hover:text-brand-700",
+                  "nav-label flex min-h-16 w-full flex-col items-center justify-center gap-0.5 rounded-2xl px-0.5 text-center",
+                  active ? "font-bold text-ink" : "font-medium text-muted",
                 )}
               >
-                <span className={cx("grid h-8 w-14 place-items-center rounded-full transition", active && "bg-brand-50")}>
-                  <Icon size={22} strokeWidth={active ? 2.4 : 2} />
+                <span className={cx("grid h-8 w-14 place-items-center rounded-full", active && "bg-sand")}>
+                  <Icon size={23} strokeWidth={active ? 2.4 : 2} />
                 </span>
                 {t(key)}
               </button>
@@ -96,28 +67,22 @@ function DesktopAside() {
     <aside className="hidden w-[400px] shrink-0 lg:block" aria-label="About DawaShield">
       <div className="flex items-center gap-3">
         <LogoMark size={52} />
-        <span className="text-[30px] font-bold tracking-tight text-brand-900">{hi ? "दवा कवच" : "DawaShield"}</span>
+        <span className="font-serif text-[30px] text-ink">{hi ? "दवा कवच" : "DawaShield"}</span>
       </div>
-      <h2 className="mt-6 text-[36px] font-bold leading-[1.12] tracking-tight text-ink">
+      <h2 className="display mt-6 text-ink">
         {hi ? "अपने परिवार की दवाएँ सरकारी CDSCO चेतावनियों से जाँचिए" : "Check your family's medicines against official CDSCO alerts"}
       </h2>
-      <ul className="mt-6 space-y-3">
+      <ul className="mt-6">
         {points.map((p) => (
-          <li key={p} className="flex items-start gap-3 text-[17px] text-ink/85">
-            <span className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-brand-600" aria-hidden />{p}
-          </li>
+          <li key={p} className="border-t border-line py-3 text-[19px] leading-snug text-muted">{p}</li>
         ))}
       </ul>
       {dataMeta && (
-        <p className="mt-6 text-[15px] font-semibold text-muted">Built by Neeraj Kumar</p>
-      )}
-      {dataMeta && (
-        <p className="mt-3 inline-flex rounded-2xl bg-white px-4 py-3 text-[15px] font-semibold text-brand-900 shadow-soft ring-1 ring-line">
-          <span className="flex flex-col gap-0.5">
-            <span>{dataMeta.records.toLocaleString("en-IN")} {hi ? "सरकारी रिकॉर्ड" : "official records"}</span>
-            <span className="num font-medium text-muted">{dataMeta.earliestMonth} → {dataMeta.latestMonth}</span>
-          </span>
-        </p>
+        <div className="border-t border-line pt-4 text-[18px] text-muted">
+          <p className="font-semibold text-ink">{dataMeta.records.toLocaleString("en-IN")} {hi ? "सरकारी रिकॉर्ड" : "official records"}</p>
+          <p className="num">{dataMeta.earliestMonth} → {dataMeta.latestMonth}</p>
+          <p className="mt-3">Built by Neeraj Kumar</p>
+        </div>
       )}
     </aside>
   );
@@ -163,15 +128,14 @@ export default function App() {
     <div className="min-h-dvh sm:flex sm:items-center sm:justify-center sm:gap-16 sm:py-8">
       <DesktopAside />
       {/* On wide screens the app sits in a phone-width frame. */}
-      <div className="relative mx-auto flex min-h-dvh w-full max-w-[440px] flex-col sm:mx-0 sm:w-[440px] sm:shrink-0 bg-paper sm:h-[min(900px,calc(100dvh-64px))] sm:min-h-0 sm:overflow-hidden sm:rounded-[44px] sm:border-[10px] sm:border-frame sm:shadow-lift">
+      <div className="relative mx-auto flex min-h-dvh w-full max-w-[440px] flex-col bg-paper sm:mx-0 sm:h-[min(900px,calc(100dvh-64px))] sm:min-h-0 sm:w-[440px] sm:shrink-0 sm:overflow-hidden sm:rounded-[44px] sm:border-[10px] sm:border-frame sm:shadow-rest">
         <div id="scroller" className="no-scrollbar flex flex-1 flex-col sm:overflow-y-auto">
-          <Header />
-          <RegionalFallbackBanner />
-          <RegionalNoVoiceNote />
-          <main className="flex-1 pb-[calc(env(safe-area-inset-bottom)+24px)]">
+          <main className="flex-1">
             <AnimatePresence mode="wait">
               <CurrentScreen />
             </AnimatePresence>
+            {/* Real network state and where the last AI answer was made. */}
+            <div className="flex justify-center px-6 pb-[calc(env(safe-area-inset-bottom)+20px)]"><StatusPill /></div>
           </main>
           <BottomNav />
         </div>

@@ -16,18 +16,18 @@ export function DemoButtons({ compact, className }: { compact?: boolean; classNa
   const demos = demoInputs(dataset?.records ?? []);
   if (!demos.length) return null;
   return (
-    <section className={cx("rounded-3xl border border-dashed border-brand-300 bg-white/70 p-4", className)} data-testid="demo">
-      <p className="flex items-center gap-2 text-[16px] font-bold text-brand-800">
-        <FlaskConical size={19} aria-hidden /> {TXT.title[lang]}
-        <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[12px] font-bold">Demo</span>
+    <section className={cx(className)} data-testid="demo">
+      <p className="flex flex-wrap items-center gap-2 text-[19px] font-semibold text-ink">
+        <FlaskConical size={20} className="text-muted" aria-hidden /> {TXT.title[lang]}
+        <span className="rounded-full border border-edge px-3 text-[18px] font-medium text-muted">Demo</span>
       </p>
-      {!compact && <p className="mt-0.5 text-[14px] text-muted">{TXT.sub[lang]}</p>}
-      <div className="mt-3 grid grid-cols-3 gap-2">
+      {!compact && <p className="mt-1 text-[18px] leading-snug text-muted">{TXT.sub[lang]}</p>}
+      <div className="mt-3 grid gap-2">
         {demos.map((d) => (
           <button key={d.batch} onClick={() => runCheck({ ...d, demo: true })} data-testid="demo-btn" data-batch={d.batch}
-            className="tap flex flex-col items-center justify-center rounded-2xl border border-brand-200 bg-brand-50 px-1 py-2 text-brand-900 transition hover:bg-accent-soft active:scale-[0.98]">
-            <span className="num text-[16px] font-bold leading-tight">{d.batch}</span>
-            <span className="mt-0.5 line-clamp-1 text-[12px] font-medium">{d.short}</span>
+            className="flex min-h-14 items-center justify-between gap-3 rounded-full border-[1.5px] border-edge px-5 text-ink hover:bg-sand active:scale-[0.98]">
+            <span className="num text-[20px] font-bold">{d.batch}</span>
+            <span className="truncate text-[18px] text-muted" translate="no">{d.short}</span>
           </button>
         ))}
       </div>

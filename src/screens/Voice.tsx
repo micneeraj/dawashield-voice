@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Camera, Check, Grid3x3, Keyboard, Mic, Pill, RotateCcw, Search } from "lucide-react";
+import { Camera, ChevronRight, Grid3x3, Keyboard, Mic, Pill, RotateCcw, Search } from "lucide-react";
 import { useApp } from "../state";
-import { Button, Card, ErrorCard, Field, Page, SourceChip, Spinner, inputCls, cx } from "../components/ui";
+import { Button, ErrorCard, Field, Page, SourceChip, Spinner, inputCls, cx } from "../components/ui";
 import { MicButton } from "../components/MicButton";
 import { BatchKeypad } from "../components/Keypad";
 import { initialHearing, listen, recordInstead, speechSupported as browserSpeech, type Listener } from "../lib/speech";
@@ -322,41 +322,43 @@ export default function Voice() {
   }
 
   return (
-    <Page title={lang === "hi" ? "बोलकर जाँच" : "Voice check"}>
-      <Stepper step={step} />
+    <Page>
+      <div className="h-3" />
       <AnimatePresence mode="wait">
         {step === "listen" && (
           <motion.div key="listen" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="flex flex-col items-center">
-            <p className="mt-2 text-center text-[22px] font-semibold text-ink">{VOICE.askName.text[lang]}</p>
+            <h1 className="title mt-2 text-center text-ink">{VOICE.askName.text[lang]}</h1>
             {speechSupported && (
-              <MicButton
-                listening={listening}
-                holding={holding}
-                label={listening ? t("listening") : t("tapOrHold")}
-                size={150}
-                onTap={onTap}
-                onHoldStart={onHoldStart}
-                onHoldEnd={onHoldEnd}
-              />
+              <div className="mt-2">
+                <MicButton
+                  listening={listening}
+                  holding={holding}
+                  label={listening ? t("listening") : t("tapOrHold")}
+                  size={164}
+                  onTap={onTap}
+                  onHoldStart={onHoldStart}
+                  onHoldEnd={onHoldEnd}
+                />
+              </div>
             )}
-            <div className="min-h-[88px] w-full" aria-live="polite">
-              {holding && <p className="text-center text-[18px] font-semibold text-brand-700" data-testid="hold-state">{t("recordingRelease")}</p>}
-              {!holding && listening && !transcript && <p className="text-center text-[18px] font-medium text-brand-700" data-testid="voice-state">{t("listening")}</p>}
-              {speechSupported && !listening && !transcript && !processing && <p className="text-center text-[17px] font-medium text-brand-800" data-testid="mic-hint">{t("holdHint")}</p>}
-              {listening && hearing === "record" && !holding && <p className="mt-1 text-center text-[15px] text-muted">{t("recordHint")}</p>}
+            <div className="min-h-[92px] w-full" aria-live="polite">
+              {holding && <p className="text-center text-[20px] font-semibold text-ink" data-testid="hold-state">{t("recordingRelease")}</p>}
+              {!holding && listening && !transcript && <p className="text-center text-[20px] font-semibold text-ink" data-testid="voice-state">{t("listening")}</p>}
+              {speechSupported && !listening && !transcript && !processing && !notUnderstood && !errKey && <p className="text-center text-[19px] leading-snug text-muted" data-testid="mic-hint">{t("holdHint")}</p>}
+              {listening && hearing === "record" && !holding && <p className="mt-1 text-center text-[18px] leading-snug text-muted">{t("recordHint")}</p>}
               {processing && <div data-testid="voice-processing"><Spinner label={t("processingSpeech")} /></div>}
-              {offlineVoice && <Card className="px-5 py-4 text-center text-[18px] font-medium text-ink" data-testid="voice-offline">{t("voiceOffline")}</Card>}
+              {offlineVoice && <p className="text-center text-[20px] font-medium text-ink" data-testid="voice-offline">{t("voiceOffline")}</p>}
               {transcript && (
-                <Card className="px-5 py-4 text-center">
-                  <p className="text-[14px] font-semibold text-muted">{t("youSaid")}</p>
-                  <p className="mt-1 text-[22px] font-medium text-ink" data-testid="transcript">“{transcript}”</p>
-                </Card>
+                <div className="text-center">
+                  <p className="text-[18px] text-muted">{t("youSaid")}</p>
+                  <p className="lead mt-1 text-ink" data-testid="transcript">“{transcript}”</p>
+                </div>
               )}
               {notUnderstood && !listening && !processing && !errKey && (
-                <ErrorCard k="micNoSpeech" on={{ retry: () => void startListening(), type: () => go({ name: "type" }) }} />
+                <div className="mt-2"><ErrorCard k="micNoSpeech" on={{ retry: () => void startListening(), type: () => go({ name: "type" }) }} /></div>
               )}
               {errKey && !listening && speechSupported && (
-                <ErrorCard k={errKey} on={{ retry: () => void startListening(), type: () => go({ name: "type" }) }} />
+                <div className="mt-2"><ErrorCard k={errKey} on={{ retry: () => void startListening(), type: () => go({ name: "type" }) }} /></div>
               )}
               {!speechSupported && <ErrorCard k="micUnavailable" on={{ type: () => go({ name: "type" }) }} />}
             </div>
@@ -369,58 +371,57 @@ export default function Voice() {
 
         {step === "think" && (
           <motion.div key="think" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-            <Card className="mt-2 px-5 py-4 text-center">
-              <p className="text-[14px] font-semibold text-muted">{t("youSaid")}</p>
-              <p className="mt-1 text-[22px] font-medium">“{transcript}”</p>
-            </Card>
+            <div className="mt-4 text-center">
+              <p className="text-[18px] text-muted">{t("youSaid")}</p>
+              <p className="title mt-2 text-ink">“{transcript}”</p>
+            </div>
             <Spinner label={t("thinking")} />
           </motion.div>
         )}
 
         {step === "pick" && (
           <motion.div key="pick" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
-            <p className="text-[15px] text-muted">{t("youSaid")}: “{transcript}”</p>
-            <div className="mt-1 flex items-center justify-between gap-2">
-              <h2 className="text-[22px] font-bold text-ink">{VOICE.pickOption.text[lang]}</h2>
+            <p className="text-[18px] text-muted">{t("youSaid")}: “{transcript}”</p>
+            <div className="mt-2 flex flex-col items-start gap-2">
+              <h1 className="title text-ink">{VOICE.pickOption.text[lang]}</h1>
               {aiSource ? <SourceChip source={aiSource} /> : <SourceChip source="device" />}
             </div>
-            <ul className="mt-3 space-y-3">
+            <ul className="mt-5">
               {options.map((o, i) => (
                 <motion.li key={o} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.06 }}>
-                  <button onClick={() => pick(o)} className="flex min-h-[76px] w-full items-center gap-4 rounded-3xl border-2 border-line bg-white px-5 text-left shadow-soft transition hover:border-brand-400 focus-visible:border-brand-500" data-testid="option">
-                    <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-brand-50 text-brand-700"><Pill size={24} /></span>
+                  <button onClick={() => pick(o)} className="flex min-h-[84px] w-full items-center gap-4 border-t border-line py-3 text-left hover:bg-sand/60" data-testid="option">
+                    <Pill size={28} strokeWidth={1.7} className="shrink-0 text-muted" aria-hidden />
                     <span className="flex-1">
-                      <span className="block text-[24px] font-bold leading-tight tracking-tight text-ink" translate="no">{o}</span>
-                      {lang === "hi" && !regionalActive && <span className="block text-[18px] font-medium text-brand-800" lang="hi" translate="no">{toDevanagari(o)}</span>}
-                      {regionalActive && isRegional(uiLang) && <span className="block text-[18px] font-medium text-brand-800" lang={uiLang} translate="no" data-testid="option-translit">{transliterateName(o, uiLang)}</span>}
+                      <span className="block text-[25px] font-bold leading-tight text-ink [overflow-wrap:anywhere]" translate="no">{o}</span>
+                      {lang === "hi" && !regionalActive && <span className="block text-[19px] text-muted" lang="hi" translate="no">{toDevanagari(o)}</span>}
+                      {regionalActive && isRegional(uiLang) && <span className="block text-[19px] text-muted" lang={uiLang} translate="no" data-testid="option-translit">{transliterateName(o, uiLang)}</span>}
                     </span>
-                    <Check className="text-brand-300" />
+                    <ChevronRight className="shrink-0 text-muted" aria-hidden />
                   </button>
                 </motion.li>
               ))}
             </ul>
-            <div className="mt-4 grid grid-cols-2 gap-3">
-              <Button variant="ghost" icon={<RotateCcw size={20} />} onClick={() => { setStep("listen"); promptThenListen(VOICE.askName.clip); }}>{t("sayAgain")}</Button>
-              <Button variant="ghost" icon={<Keyboard size={20} />} onClick={() => go({ name: "type", prefill: { name: transcript && latinOr(transcript) } })}>{t("noneOfThese")}</Button>
+            <div className="grid gap-3 border-t border-line pt-4">
+              <Button variant="secondary" icon={<RotateCcw size={20} />} onClick={() => { setStep("listen"); promptThenListen(VOICE.askName.clip); }}>{t("sayAgain")}</Button>
+              <Button variant="secondary" icon={<Keyboard size={20} />} onClick={() => go({ name: "type", prefill: { name: transcript && latinOr(transcript) } })}>{t("noneOfThese")}</Button>
             </div>
           </motion.div>
         )}
 
         {step === "batch" && (
           <motion.div key="batch" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
-            <Card className="flex items-center gap-3 px-4 py-3">
-              <span className="grid h-11 w-11 place-items-center rounded-2xl bg-brand-50 text-brand-700"><Pill size={22} /></span>
-              <span className="flex-1">
-                <span className="block text-[14px] font-semibold text-muted">{t("understood")}</span>
-                <span className="block text-[24px] font-bold leading-tight">{name}</span>
+            <div className="flex items-center gap-3 border-y border-line py-4">
+              <span className="min-w-0 flex-1">
+                <span className="block text-[18px] text-muted">{t("understood")}</span>
+                <span className="block text-[26px] font-bold leading-tight [overflow-wrap:anywhere]">{name}</span>
               </span>
-              <button className="tap rounded-2xl px-3 text-[15px] font-semibold text-brand-700 hover:bg-brand-50" onClick={() => setStep("pick")}>{lang === "hi" ? "बदलें" : "Change"}</button>
-            </Card>
-            <p className="mt-5 text-[19px] font-medium leading-snug text-ink">{VOICE.askBatch.text[lang]}</p>
+              <button className="min-h-12 shrink-0 rounded-full border-[1.5px] border-edge px-4 text-[18px] font-semibold text-ink hover:bg-sand" onClick={() => setStep("pick")}>{lang === "hi" ? "बदलें" : "Change"}</button>
+            </div>
+            <h1 className="lead mt-5 text-ink">{VOICE.askBatch.text[lang]}</h1>
             <form className="mt-4" onSubmit={(e) => { e.preventDefault(); runCheck({ name, batch, ...spoken() }); }}>
               <Field label={t("batchNo")} hint={t("batchHint")}>
                 <div className="flex gap-2">
-                  <input value={batch} onChange={(e) => setBatch(e.target.value.toUpperCase())} className={cx(inputCls, "num text-[26px] font-bold tracking-wider")} placeholder="B.No." autoCapitalize="characters" autoComplete="off" data-testid="batch-input" />
+                  <input value={batch} onChange={(e) => setBatch(e.target.value.toUpperCase())} className={cx(inputCls, "num min-w-0 !text-[28px] font-bold")} placeholder="B.No." autoCapitalize="characters" autoComplete="off" data-testid="batch-input" />
                   <button
                     type="button"
                     aria-label={t("tapOrHold")}
@@ -433,22 +434,22 @@ export default function Voice() {
                     onClick={(e) => { if (e.detail === 0) void batchCtl.current?.tap(); }}
                     onContextMenu={(e) => e.preventDefault()}
                     style={NO_MENU}
-                    className={cx("tap grid w-16 shrink-0 place-items-center rounded-2xl text-white", batchListening ? "bg-brand-900" : "bg-brand-700")}
+                    className={cx("grid w-16 shrink-0 place-items-center rounded-2xl border-[1.5px]", batchListening ? "border-ink bg-ink text-white" : "border-edge text-ink")}
                   >
                     <Mic size={26} />
                   </button>
-                  <button type="button" onClick={() => setKeypad(true)} aria-label={lang === "hi" ? "बड़े बटन वाला कीपैड" : "Big-button keypad"} className="tap grid w-16 shrink-0 place-items-center rounded-2xl border border-line bg-white text-brand-800 shadow-soft" data-testid="keypad-open">
+                  <button type="button" onClick={() => setKeypad(true)} aria-label={lang === "hi" ? "बड़े बटन वाला कीपैड" : "Big-button keypad"} className="grid w-16 shrink-0 place-items-center rounded-2xl border-[1.5px] border-edge text-ink" data-testid="keypad-open">
                     <Grid3x3 size={26} />
                   </button>
                 </div>
               </Field>
-              {batchHolding && <p className="mt-2 text-center text-[18px] font-semibold text-brand-700" data-testid="batch-hold-state">{t("recordingRelease")}</p>}
+              {batchHolding && <p className="mt-2 text-center text-[19px] font-semibold text-ink" data-testid="batch-hold-state">{t("recordingRelease")}</p>}
               {batchError && !batchListening && !batchHolding && (
                 <div className="mt-3">
                   <ErrorCard k="micNoSpeech" on={{ retry: () => void batchCtl.current?.tap(), type: () => setKeypad(true) }} />
                 </div>
               )}
-              <Button type="submit" full className="mt-4" icon={<Search size={22} />} disabled={!batch.trim()}>{t("check")}</Button>
+              <Button type="submit" full className="mt-5" icon={<Search size={22} />} disabled={!batch.trim()}>{t("check")}</Button>
               <div className="mt-3 grid gap-3">
                 <Button type="button" variant="secondary" icon={<Grid3x3 size={22} />} onClick={() => setKeypad(true)} data-testid="cant-find-batch">{lang === "hi" ? "बैच नहीं मिल रहा" : "Can't find batch"}</Button>
                 {/* Same path as before the UI fixes: check the medicine name alone, no batch. */}
@@ -466,15 +467,4 @@ export default function Voice() {
 
 function latinOr(s: string) {
   return /[ऀ-ॿ]/.test(s) ? transliterate(s) : s;
-}
-
-function Stepper({ step }: { step: Step }) {
-  const idx = { listen: 0, think: 0, pick: 1, batch: 2 }[step];
-  return (
-    <div className="mb-4 flex gap-2" aria-hidden>
-      {[0, 1, 2].map((i) => (
-        <span key={i} className={cx("h-1.5 flex-1 rounded-full transition-colors", i <= idx ? "bg-brand-600" : "bg-line")} />
-      ))}
-    </div>
-  );
 }

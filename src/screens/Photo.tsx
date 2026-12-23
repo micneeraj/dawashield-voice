@@ -123,40 +123,35 @@ export default function Photo() {
       <input ref={camRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => { onFile(e.target.files?.[0]); e.target.value = ""; }} />
       <input ref={galRef} type="file" accept="image/*" className="hidden" onChange={(e) => { onFile(e.target.files?.[0]); e.target.value = ""; }} data-testid="photo-input" />
 
-      {!spoken && <div className="mb-3 flex items-start gap-2.5 rounded-2xl bg-accent-soft px-4 py-3 text-[16px] font-medium leading-snug text-brand-900" data-testid="photo-tip">
-        <Lightbulb size={20} className="mt-0.5 shrink-0" aria-hidden />
-        <div>
-          {TIP[lang]}
-          <p className="mt-1.5 text-[14px] font-normal">{TIP_EXAMPLE[lang]}:</p>
-          <p className="num mt-1 inline-block rounded-lg bg-white px-2.5 py-1 text-[15px] font-bold tracking-wide text-ink" data-testid="photo-tip-example">B.No. E166L26 · EXP. JUN 2028</p>
-        </div>
-      </div>}
-
+      {/* The picture area: the screen's one card. */}
       {!spoken && <Card className="overflow-hidden">
-        <div className={cx("relative grid aspect-[4/3] place-items-center bg-gradient-to-br from-brand-50 to-accent-soft", previews.length > 0 && "bg-ink")}>
+        <div className={cx("relative grid place-items-center", previews.length > 0 ? "aspect-[4/3] bg-ink" : "min-h-64 py-6")}>
           {previews.length ? (
             <div className={cx("grid h-full w-full gap-1", previews.length === 2 && "grid-cols-2")}>
               {previews.map((p) => <img key={p} src={p} alt="" className="h-full w-full object-contain" />)}
             </div>
           ) : (
-            <div className="flex flex-col items-center gap-3 px-8 text-center">
-              <span className="grid h-20 w-20 place-items-center rounded-3xl bg-white text-brand-700 shadow-soft"><ScanLine size={40} /></span>
-              <p className="text-[17px] font-medium text-brand-900">{t("photoTip")}</p>
+            <div className="flex flex-col items-center gap-3 px-6 text-center">
+              <ScanLine size={56} strokeWidth={1.3} className="text-muted" aria-hidden />
+              <p className="text-[19px] leading-snug text-ink">{t("photoTip")}</p>
+              <p className="num rounded-lg bg-sand px-3 py-1 text-[19px] font-bold text-ink" data-testid="photo-tip-example">B.No. E166L26 · EXP. JUN 2028</p>
+              <p className="text-[18px] leading-snug text-muted">{TIP_EXAMPLE[lang]}</p>
             </div>
           )}
           {busy && (
-            <motion.div className="absolute inset-x-6 h-1 rounded-full bg-accent shadow-accent" initial={{ top: "10%" }} animate={{ top: ["10%", "88%", "10%"] }} transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }} />
+            <motion.div className="absolute inset-x-6 h-1 rounded-full bg-cta" initial={{ top: "10%" }} animate={{ top: ["10%", "88%", "10%"] }} transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }} />
           )}
         </div>
       </Card>}
 
       {!busy && !reading && !closer && !spoken && (
         <>
-          <div className="mt-4 grid grid-cols-2 gap-3">
+          <div className="mt-4 grid gap-3">
             <Button icon={<Camera size={22} />} onClick={() => camRef.current?.click()}>{t("takePhoto")}</Button>
             <Button variant="secondary" icon={<ImageUp size={22} />} onClick={() => galRef.current?.click()}>{t("upload")}</Button>
           </div>
           <Button variant="ghost" full className="mt-2" icon={<Grid3x3 size={22} />} onClick={() => setKeypad(true)} data-testid="photo-keypad">{KEYPAD[lang]}</Button>
+          <p className="mt-4 flex items-start gap-2.5 border-t border-line pt-4 text-[18px] leading-snug text-muted" data-testid="photo-tip"><Lightbulb size={20} className="mt-1 shrink-0" aria-hidden />{TIP[lang]}</p>
         </>
       )}
 
@@ -164,11 +159,11 @@ export default function Photo() {
         <div>
           <Spinner label={t("readingPhoto")} />
           {!online ? (
-            <p className="-mt-6 text-center text-[16px] font-semibold text-brand-800" data-testid="device-progress">
+            <p className="-mt-4 text-center text-[19px] font-semibold text-ink" data-testid="device-progress">
               {lang === "hi" ? "इसी फ़ोन पर पढ़ रहा हूँ…" : "Reading on this device…"} <span className="num">{secs}s</span>
             </p>
           ) : (
-            <p className="-mt-6 text-center text-[15px] text-muted"><span className="num">{secs}s</span></p>
+            <p className="-mt-4 text-center text-[18px] text-muted"><span className="num">{secs}s</span></p>
           )}
         </div>
       )}
@@ -186,7 +181,7 @@ export default function Photo() {
         <motion.form
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="mt-5 space-y-4"
+          className="mt-5"
           data-testid="confirm-screen"
           onSubmit={(e) => {
             e.preventDefault();
@@ -204,16 +199,16 @@ export default function Photo() {
             ] } });
           }}
         >
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="text-[21px] font-bold leading-tight">{CONFIRM_TITLE[lang]}</h2>
+          <div className="mb-4 flex flex-col items-start gap-2">
+            <h2 className="lead text-ink">{CONFIRM_TITLE[lang]}</h2>
             {lastSource && <SourceChip source={lastSource} />}
           </div>
 
           {spoken && (
-            <div className="rounded-3xl bg-white p-4 ring-1 ring-line" data-testid="spoken-transcript">
-              <p className="text-[14px] font-semibold text-muted">{YOU_SAID[lang]}</p>
-              <p className="mt-1 text-[20px] font-medium text-ink" translate="no">“{spoken.transcript}”</p>
-              <p className="mt-2 text-[15px] text-muted">{HEARD_BATCH[lang]}</p>
+            <div className="border-t border-line py-4" data-testid="spoken-transcript">
+              <p className="text-[18px] text-muted">{YOU_SAID[lang]}</p>
+              <p className="mt-1 text-[21px] font-medium text-ink" translate="no">“{spoken.transcript}”</p>
+              <p className="mt-2 text-[18px] leading-snug text-muted">{HEARD_BATCH[lang]}</p>
             </div>
           )}
 
@@ -226,19 +221,19 @@ export default function Photo() {
             const warn = ask || spokenBatchCheck || (!spoken && !edited[k] && !(k === "expiry" && expiryOk) && (needsCheck(f) || !form[k]));
             const big = k === "batch" || k === "expiry";
             return (
-              <div key={k} className={cx("rounded-3xl border-2 p-4 transition", warn ? "border-amber-line bg-amber-soft" : "border-line bg-white")} data-testid={`field-${k}`} data-uncertain={warn ? "1" : "0"}>
+              <div key={k} className={cx("border-t py-4", warn ? "border-t-[3px] border-ink" : "border-line")} data-testid={`field-${k}`} data-uncertain={warn ? "1" : "0"}>
                 <label className="block">
-                  <span className="mb-1.5 flex items-center gap-1.5 text-[16px] font-semibold">
-                    {warn ? <AlertTriangle size={17} className="text-amber-ink" aria-hidden /> : <CheckCircle2 size={17} className="text-brand-600" aria-hidden />}
+                  <span className="mb-2 flex flex-wrap items-center gap-2 text-[19px] font-semibold">
+                    {warn ? <AlertTriangle size={20} aria-hidden /> : <CheckCircle2 size={20} className="text-muted" aria-hidden />}
                     {LABELS[k][lang]}
                     {reading && f.value && (
-                      <span className={cx("ml-auto rounded-full px-2.5 py-0.5 text-[13px] font-bold", fieldConfidence(f) >= 0.75 ? "bg-brand-50 text-brand-800" : "bg-white text-amber-ink ring-1 ring-amber-line")} data-testid={`conf-${k}`}>
+                      <span className={cx("ml-auto rounded-full px-3 text-[18px] font-semibold", fieldConfidence(f) >= 0.75 ? "bg-sand text-muted" : "border border-ink text-ink")} data-testid={`conf-${k}`}>
                         {CONF[lang]} {Math.round(fieldConfidence(f) * 100)}%
                       </span>
                     )}
                   </span>
                   <input
-                    className={cx(inputCls, big && "num text-[26px] font-bold tracking-wider", k === "name" && "font-semibold")}
+                    className={cx(inputCls, big && "num !text-[28px] font-bold", k === "name" && "font-semibold")}
                     value={form[k]}
                     onChange={(e) => { setForm({ ...form, [k]: k === "batch" ? e.target.value.toUpperCase() : e.target.value }); setEdited({ ...edited, [k]: true }); if (k === "expiry") setExpiryOk(false); }}
                     placeholder={k === "expiry" ? "MM/YYYY" : ""}
@@ -247,34 +242,34 @@ export default function Photo() {
                   />
                 </label>
                 {!spoken && (
-                  <p className="mt-1.5 text-[14px] leading-snug text-muted">
-                    {SOURCE[lang]}: <span className="font-medium text-ink/80">{f.source ? `“${f.source}”` : NOT_FOUND[lang]}</span>
+                  <p className="mt-2 text-[18px] leading-snug text-muted">
+                    {SOURCE[lang]}: <span className="font-medium text-ink">{f.source ? `“${f.source}”` : NOT_FOUND[lang]}</span>
                   </p>
                 )}
                 {spokenBatchCheck && spoken.ambiguous.length > 0 && (
-                  <p className="mt-1 text-[15px] font-semibold text-amber-ink" data-testid="batch-ambiguous">
+                  <p className="mt-1 text-[19px] font-semibold leading-snug text-ink" data-testid="batch-ambiguous">
                     {CHECK_CHARS[lang]}: <span className="num">{spoken.ambiguous.map((a) => a.char).join(" ")}</span>
                   </p>
                 )}
-                {warn && <p className="mt-1 text-[15px] font-semibold text-amber-ink" data-testid={ask ? "expiry-check" : undefined}>{ask ? EXPIRY_CHECK[lang] : spokenBatchCheck ? CHECK_ON_STRIP[lang] : big && f.value ? PLEASE_CONFIRM[lang] : CHECK_ON_STRIP[lang]}</p>}
+                {warn && <p className="mt-1 text-[19px] font-semibold leading-snug text-ink" data-testid={ask ? "expiry-check" : undefined}>{ask ? EXPIRY_CHECK[lang] : spokenBatchCheck ? CHECK_ON_STRIP[lang] : big && f.value ? PLEASE_CONFIRM[lang] : CHECK_ON_STRIP[lang]}</p>}
                 {k === "batch" && (
-                  <button type="button" onClick={() => setKeypad(true)} className="mt-2 inline-flex min-h-12 items-center gap-2 rounded-2xl border border-line bg-white px-4 text-[16px] font-semibold text-brand-800"><Grid3x3 size={20} /> {KEYPAD[lang]}</button>
+                  <button type="button" onClick={() => setKeypad(true)} className="mt-3 inline-flex min-h-12 items-center gap-2 rounded-full border-[1.5px] border-edge px-4 text-[18px] font-semibold text-ink"><Grid3x3 size={20} /> {KEYPAD[lang]}</button>
                 )}
                 {ask && (
-                  <button type="button" className="mt-2 rounded-2xl border-2 border-amber-line bg-white px-4 py-2 text-[16px] font-semibold text-amber-ink" onClick={() => setExpiryOk(true)} data-testid="expiry-yes">{EXPIRY_YES[lang]}</button>
+                  <button type="button" className="mt-3 block min-h-14 rounded-full border-2 border-ink px-5 py-2 text-[19px] font-semibold text-ink" onClick={() => setExpiryOk(true)} data-testid="expiry-yes">{EXPIRY_YES[lang]}</button>
                 )}
               </div>
             );
           })}
 
-          <Button type="submit" full icon={<CheckCircle2 size={22} />} disabled={!form.batch && !form.name} data-testid="confirm-btn">{CONFIRM_BTN[lang]}</Button>
+          <Button type="submit" full className="mb-3" icon={<CheckCircle2 size={22} />} disabled={!form.batch && !form.name} data-testid="confirm-btn">{CONFIRM_BTN[lang]}</Button>
           {spoken ? (
             <Button type="button" variant="ghost" icon={<RotateCcw size={20} />} onClick={() => go({ name: "voice" })} data-testid="spoken-cancel">{CANCEL[lang]}</Button>
           ) : (
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid gap-3">
               {previews.length < 2 ? (
                 <Button type="button" variant="secondary" icon={<ImagePlus size={21} />} onClick={() => camRef.current?.click()}>{ADD_SIDE[lang]}</Button>
-              ) : <span />}
+              ) : null}
               <Button type="button" variant="ghost" icon={<RotateCcw size={20} />} onClick={retake}>{RETAKE[lang]}</Button>
             </div>
           )}

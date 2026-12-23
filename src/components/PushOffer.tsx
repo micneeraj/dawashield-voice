@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { BellRing, BellOff, Check, ShieldCheck } from "lucide-react";
 import { useApp } from "../state";
-import { Button, Card, cx } from "./ui";
+import { Button, cx } from "./ui";
 import { disablePush, enablePush, pushEnabled, pushSupported } from "../lib/cloud";
 
 export const PUSH_TXT = {
@@ -49,29 +49,29 @@ export function PushOffer({ className, settings }: { className?: string; setting
   }
 
   return (
-    <Card className={cx("p-5", className)} >
+    <section className={cx("border-t border-line py-6", className)}>
       <div className="flex items-start gap-3" data-testid="push-offer">
-        <span className={cx("grid h-12 w-12 shrink-0 place-items-center rounded-2xl", on ? "bg-brand-700 text-white" : "bg-brand-50 text-brand-700")}><BellRing size={24} aria-hidden /></span>
-        <div className="flex-1">
-          <h3 className="text-[18px] font-bold leading-snug">{on ? PUSH_TXT.on[lang] : PUSH_TXT.title[lang]}</h3>
-          <p className="mt-1 text-[16px] leading-snug text-ink/85">{PUSH_TXT.body[lang]}</p>
+        <BellRing size={28} strokeWidth={1.7} className="mt-1 shrink-0 text-muted" aria-hidden />
+        <div className="min-w-0 flex-1">
+          <h2 className="lead text-ink">{on ? PUSH_TXT.on[lang] : PUSH_TXT.title[lang]}</h2>
+          <p className="mt-1 text-[19px] leading-snug text-ink">{PUSH_TXT.body[lang]}</p>
         </div>
       </div>
-      <p className="mt-3 flex items-start gap-2 rounded-2xl bg-paper px-3.5 py-3 text-[14.5px] leading-snug text-muted" data-testid="push-consent">
-        <ShieldCheck size={18} className="mt-0.5 shrink-0 text-brand-600" aria-hidden /> {PUSH_TXT.stored[lang]}
+      <p className="mt-3 flex items-start gap-2.5 text-[18px] leading-snug text-muted" data-testid="push-consent">
+        <ShieldCheck size={19} className="mt-1 shrink-0" aria-hidden /> {PUSH_TXT.stored[lang]}
       </p>
-      {supported === false && <p className="mt-3 text-[15px] font-semibold text-ink">{PUSH_TXT.unsupported[lang]}</p>}
-      {msg && <p className="mt-3 text-[15px] font-semibold text-ink" role="alert">{msg}</p>}
-      <div className="mt-4 grid grid-cols-2 gap-3">
+      {supported === false && <p className="mt-3 text-[18px] font-semibold text-ink">{PUSH_TXT.unsupported[lang]}</p>}
+      {msg && <p className="mt-3 text-[18px] font-semibold text-ink" role="alert">{msg}</p>}
+      <div className="mt-4 grid gap-3">
         {on ? (
-          <Button variant="secondary" className="col-span-2" icon={<BellOff size={20} />} disabled={busy} onClick={turnOff} data-testid="push-off">{PUSH_TXT.off[lang]}</Button>
+          <Button variant="secondary" icon={<BellOff size={20} />} disabled={busy} onClick={turnOff} data-testid="push-off">{PUSH_TXT.off[lang]}</Button>
         ) : (
           <>
-            <Button icon={busy ? undefined : <Check size={20} />} disabled={busy || !online || supported === false} onClick={turnOn} data-testid="push-yes">{PUSH_TXT.yes[lang]}</Button>
+            <Button variant="secondary" icon={busy ? undefined : <Check size={20} />} disabled={busy || !online || supported === false} onClick={turnOn} data-testid="push-yes">{PUSH_TXT.yes[lang]}</Button>
             {!settings && <Button variant="ghost" onClick={() => setHidden(true)}>{PUSH_TXT.no[lang]}</Button>}
           </>
         )}
       </div>
-    </Card>
+    </section>
   );
 }

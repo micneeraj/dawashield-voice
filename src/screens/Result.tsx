@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { BellRing, ChevronDown, Flag, MessageCircle, PackagePlus, RotateCcw, Send, Sparkles, Check } from "lucide-react";
+import { motion } from "framer-motion";
 import type { ChatSession } from "firebase/ai";
 import { useApp } from "../state";
-import { Button, Card, Collapse, Disclaimer, ErrorCard, Page, SourceChip, Spinner, cx, inputCls } from "../components/ui";
+import { Button, Collapse, Disclaimer, ErrorCard, Page, SourceChip, Spinner, cx, inputCls } from "../components/ui";
 import { InfoToolNote, OtherMedicineDetails, ResultHeadline, UnreadableActions, WhatToDo } from "../components/ResultHead";
 import { recordsAreThisMedicine } from "../lib/match";
 import { transliterateName } from "../lib/indic";
@@ -46,103 +47,117 @@ export default function Result() {
   const exp = input.expiry ? expiryStatus(input.expiry) : null;
   const records = showAll ? result.records : result.records.slice(0, 2);
 
-  return (
-    <Page title={lang === "hi" ? "नतीजा" : "Result"} onBack={() => go({ name: "home" })}>
+  const saveButton = (variant: "primary" | "secondary") => (
+    <Button variant={variant} full icon={saved ? <Check size={22} /> : <PackagePlus size={22} />} onClick={() => !saved && setSaveOpen(true)} disabled={!input.name || level === "UNREADABLE"}>
+      {saved ? t("savedToCabinet") : t("saveToCabinet")}
+    </Button>
+  );
+
+  // What was checked: big text, never spoken.
+  const medicine = (
+    <div className="mt-3 border-t border-current/35 pt-2">
       {input.demo && <DemoBadge />}
+      <p className="sr-only">{t("medicineName")}</p>
+      <p className="text-[24px] font-bold leading-tight [overflow-wrap:anywhere]" translate="no">{input.name || "—"}</p>
+      {regionalActive && isRegional(uiLang) && input.name && <p className="text-[19px] font-medium" lang={uiLang} translate="no" data-testid="name-translit">{transliterateName(input.name, uiLang)}</p>}
+      <p className="mt-1 flex flex-wrap items-baseline gap-x-3">
+        <span className="text-[18px]">{t("batchNo")}</span>
+        <span className="num text-[30px] font-bold leading-tight [overflow-wrap:anywhere]" data-testid="checked-batch" translate="no">{input.batch || "—"}</span>
+      </p>
+      {input.expiry && exp && (
+        <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[18px]">
+          <span>{t("expiry")} <b>{formatExpiry(input.expiry, lang)}</b></span>
+          <span className="rounded-full border border-current px-3 font-semibold">{EXPIRY[exp][lang]}</span>
+        </p>
+      )}
+    </div>
+  );
+
+  // One main button per result: call the doctor on RED / AMBER, save on GREY.
+  const action = (
+    <WhatToDo check={check}>
+      {level === "UNREADABLE" ? <UnreadableActions check={check} /> : showCallButtons(level) ? <CallButtons kinds={["doctor"]} /> : saveButton("primary")}
+    </WhatToDo>
+  );
+
+  return (
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }} className="pb-4">
       {/* Fixed, pre-written result. Colour is always paired with an icon and a word. */}
-      <ResultHeadline check={check} />
-      {level === "UNREADABLE" && <UnreadableActions check={check} />}
-      <WhatToDo check={check} />
-      {showCallButtons(level) && <CallButtons />}
-      {level === "RED" && result.records[0] && <RedFacts r={result.records[0]} />}
-      {level !== "UNREADABLE" && <WhatItMeans check={check} />}
+      <ResultHeadline check={check} onBack={() => go({ name: "home" })} medicine={medicine} action={action} />
       {greyNote && <OtherMedicineDetails check={check} />}
-      {level === "GREY" && <GreyNextSteps saved={saved} onSave={() => void quickSave(check, dataset?.meta.version ?? "").then(onSaved)} onReport={() => go({ name: "report" })} />}
-      {justSaved && <PushOffer className="mt-4" />}
 
-      {/* What was checked: big text, never spoken. */}
-      <Card className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 p-5">
-        <div className="col-span-2">
-          <p className="text-[14px] font-semibold text-muted">{t("medicineName")}</p>
-          <p className="text-[24px] font-bold leading-tight" translate="no">{input.name || "—"}</p>
-          {regionalActive && isRegional(uiLang) && input.name && <p className="text-[17px] font-medium text-brand-800" lang={uiLang} translate="no" data-testid="name-translit">{transliterateName(input.name, uiLang)}</p>}
-        </div>
-        <div>
-          <p className="text-[14px] font-semibold text-muted">{t("batchNo")}</p>
-          <p className="num text-[24px] font-bold" data-testid="checked-batch" translate="no">{input.batch || "—"}</p>
-        </div>
-        {input.expiry && exp && (
-          <div>
-            <p className="text-[14px] font-semibold text-muted">{t("expiry")}</p>
-            <p className="text-[18px] font-semibold">{formatExpiry(input.expiry, lang)}</p>
-            <ExpiryBadge status={exp} />
+      <div className="px-6 pt-4">
+        {exp === "expired" && (
+          <div className="border-t border-line py-5">
+            <p className="text-[20px] font-bold leading-snug text-ink">{VOICE.expired.text[lang]}</p>
+            <p className="mt-2 text-[19px] leading-snug">{DISPOSAL[lang]}</p>
+            <a href={OFFICIAL.disposalUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-12 items-center text-[19px] font-semibold underline underline-offset-4">CDSCO PDF</a>
           </div>
         )}
-      </Card>
+        {level === "GREY" && <GreyNextSteps saved={saved} onSave={() => void quickSave(check, dataset?.meta.version ?? "").then(onSaved)} onReport={() => go({ name: "report" })} />}
 
-      {exp === "expired" && (
-        <Card className="mt-3 border-amber-line bg-amber-soft p-4">
-          <p className="text-[17px] font-semibold text-amber-ink">{VOICE.expired.text[lang]}</p>
-          <p className="mt-2 text-[16px] leading-snug text-ink">{DISPOSAL[lang]}</p>
-          <a href={OFFICIAL.disposalUrl} target="_blank" rel="noreferrer" className="mt-2 inline-block text-[15px] font-semibold text-brand-700 underline">CDSCO PDF</a>
-        </Card>
-      )}
-
-      {/* Actions */}
-      <div className="mt-4 grid grid-cols-2 gap-3">
-        {flagged && (
-          <Button variant="primary" icon={<MessageCircle size={21} />} onClick={() => setFamilyOpen(true)} data-testid="family-alert">{t("alertFamily")}</Button>
-        )}
-        {flagged && (
-          <Button variant="secondary" icon={<Flag size={21} />} onClick={() => go({ name: "report" })}>{t("reportIt")}</Button>
-        )}
-        <Button variant={saved ? "soft" : "secondary"} icon={saved ? <Check size={21} /> : <PackagePlus size={21} />} onClick={() => !saved && setSaveOpen(true)} disabled={!input.name || level === "UNREADABLE"}>
-          {saved ? t("savedToCabinet") : t("saveToCabinet")}
-        </Button>
-        <Button variant="ghost" icon={<RotateCcw size={21} />} onClick={() => go({ name: "home" })}>{t("checkAnother")}</Button>
-        {input.expiry && <CalendarButton className="col-span-2" name={input.name || input.batch || ""} expiry={input.expiry} who={input.who} />}
-      </div>
-
-      {/* Secondary detail, all collapsed: the official record and the AI explanation. */}
-      {thisMed && result.records.length > 0 && (
-        <Collapse title={lang === "hi" ? "आधिकारिक रिकॉर्ड और AI व्याख्या" : "Official record and AI explanation"} testId="record-details">
-        <section>
-          <h3 className="mb-3 text-[20px] font-bold">{t("officialRecord")}</h3>
-          <div className="space-y-3">
-            {records.map((r, i) => (
-              <div key={r.id} className="space-y-3">
-                <RecordCard r={r} />
-                {i === 0 && online && <Explain key={r.id} recordIndex={0} />}
-              </div>
-            ))}
-          </div>
-          {result.records.length > 2 && !showAll && (
-            <Button variant="ghost" full className="mt-2" icon={<ChevronDown size={20} />} onClick={() => setShowAll(true)}>
-              +{result.records.length - 2} {t("moreRecords")}
-            </Button>
+        {/* Other actions: all outlined. */}
+        <div className="grid gap-3 border-t border-line py-6">
+          {flagged && showCallButtons(level) && <CallButtons kinds={["family", "chemist"]} />}
+          {flagged && (
+            <Button variant="secondary" full icon={<MessageCircle size={21} />} onClick={() => setFamilyOpen(true)} data-testid="family-alert">{t("alertFamily")}</Button>
           )}
-        </section>
+          {flagged && (
+            <Button variant="secondary" full icon={<Flag size={21} />} onClick={() => go({ name: "report" })}>{t("reportIt")}</Button>
+          )}
+          {flagged && saveButton("secondary")}
+          {input.expiry && <CalendarButton name={input.name || input.batch || ""} expiry={input.expiry} who={input.who} />}
+          <Button variant="secondary" full icon={<RotateCcw size={21} />} onClick={() => go({ name: "home" })}>{t("checkAnother")}</Button>
+        </div>
+
+        {justSaved && <PushOffer />}
+
+        {/* Secondary detail, all closed: facts, official record, explanations, source. */}
+        {level === "RED" && result.records[0] && (
+          <Collapse title={lang === "hi" ? "विवरण देखें" : "See details"} testId="red-details">
+            <RedFacts r={result.records[0]} />
+          </Collapse>
+        )}
+        {thisMed && result.records.length > 0 && (
+          <Collapse title={lang === "hi" ? "आधिकारिक रिकॉर्ड और AI व्याख्या" : "Official record and AI explanation"} testId="record-details">
+            <section>
+              <h3 className="mb-3 text-[20px] font-semibold text-muted">{t("officialRecord")}</h3>
+              <div className="space-y-3">
+                {records.map((r, i) => (
+                  <div key={r.id} className="space-y-3">
+                    <RecordCard r={r} />
+                    {i === 0 && online && <Explain key={r.id} recordIndex={0} />}
+                  </div>
+                ))}
+              </div>
+              {result.records.length > 2 && !showAll && (
+                <Button variant="ghost" full className="mt-2" icon={<ChevronDown size={20} />} onClick={() => setShowAll(true)}>
+                  +{result.records.length - 2} {t("moreRecords")}
+                </Button>
+              )}
+            </section>
+          </Collapse>
+        )}
+        {level !== "UNREADABLE" && <WhatItMeans check={check} />}
+        {level !== "UNREADABLE" && <WhyPanel check={check} />}
+        {level !== "UNREADABLE" && <HowMade check={check} />}
+        {level !== "UNREADABLE" && <SourceBlock check={check} />}
+
+        <Collapse title={lang === "hi" ? "गलत नतीजा लगे तो" : "Think this result is wrong?"} testId="wrong-details">
+          <Button variant="secondary" full icon={<Flag size={21} />} onClick={() => setWrongOpen(true)} data-testid="wrong-result">
+            {lang === "hi" ? "गलत नतीजा? बताइए" : "Report a wrong result"}
+          </Button>
         </Collapse>
-      )}
 
-      {level !== "UNREADABLE" && <WhyPanel check={check} />}
-      {level !== "UNREADABLE" && <HowMade check={check} />}
-      {level !== "UNREADABLE" && <SourceBlock check={check} />}
-
-      <Collapse title={lang === "hi" ? "गलत नतीजा लगे तो" : "Think this result is wrong?"} testId="wrong-details">
-        <Button variant="secondary" full icon={<Flag size={21} />} onClick={() => setWrongOpen(true)} data-testid="wrong-result">
-          {lang === "hi" ? "गलत नतीजा? बताइए" : "Report a wrong result"}
-        </Button>
-      </Collapse>
-
-      <InfoToolNote className="mt-4" />
-      {!online && <p className="mt-3 text-center text-[15px] font-semibold text-brand-800">{t("offline")}</p>}
-      <Disclaimer className="mt-3" />
+        <InfoToolNote className="border-t border-line pt-6" />
+        {!online && <p className="mt-3 text-[18px] font-semibold text-ink">{t("offline")}</p>}
+        <Disclaimer className="mt-4" />
+      </div>
 
       <SaveSheet open={saveOpen} onClose={() => setSaveOpen(false)} onSaved={onSaved} />
       <WrongResultSheet open={wrongOpen} onClose={() => setWrongOpen(false)} check={check} />
       <FamilySheet open={familyOpen} onClose={() => setFamilyOpen(false)} onSent={() => say(VOICE.familySent.clip)} />
-    </Page>
+    </motion.div>
   );
 }
 
@@ -154,12 +169,6 @@ async function quickSave(check: NonNullable<ReturnType<typeof useApp>["check"]>,
     addedAt: new Date().toISOString(),
     lastCheck: { level: result.level, reason: result.reason, recordIds: result.records.map((r) => r.id), version, at: new Date().toISOString() },
   });
-}
-
-function ExpiryBadge({ status }: { status: "valid" | "soon" | "expired" | "unknown" }) {
-  const { lang } = useApp();
-  const cls = { valid: "bg-brand-50 text-brand-800", soon: "bg-amber-soft text-amber-ink", expired: "bg-red-soft text-red-ink", unknown: "bg-grey-soft text-grey-ink" }[status];
-  return <span className={cx("mt-1 inline-block rounded-full px-2.5 py-0.5 text-[13px] font-semibold", cls)}>{EXPIRY[status][lang]}</span>;
 }
 
 /** "Read simple explanation" + follow-up chat. AI output, always labelled. */
@@ -208,39 +217,39 @@ function Explain({ recordIndex }: { recordIndex: number }) {
 
   if (state === "idle") {
     return (
-      <Button variant="soft" full icon={<Sparkles size={21} />} onClick={go} data-testid="explain">
+      <Button variant="secondary" full icon={<Sparkles size={21} />} onClick={go} data-testid="explain">
         {t("explain")}
       </Button>
     );
   }
   return (
-    <Card className="p-5">
+    <div className="border-t border-line pt-4">
       {state === "busy" && <Spinner label={t("thinking")} />}
       {state === "error" && <ErrorCard k={online ? "aiUnavailable" : "network"} on={{ retry: go }} />}
       {state === "done" && (
         <>
           <div className="mb-2 flex items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 text-[15px] font-semibold text-brand-800"><Sparkles size={17} /> {t("explain")}</span>
+            <span className="inline-flex items-center gap-1.5 text-[19px] font-semibold text-ink"><Sparkles size={17} /> {t("explain")}</span>
             <SourceChip source={source} />
           </div>
-          {lang === "hi" && source === "device" && <p className="mb-2 text-[14px] text-muted">{ERRORS.explainOfflineHindi.hi}</p>}
-          <p className="whitespace-pre-line text-[18px] leading-relaxed text-ink" data-testid="explanation">{text}</p>
-          <p className="mt-3 text-[13px] text-muted">{t("aiNote")}</p>
+          {lang === "hi" && source === "device" && <p className="mb-2 text-[18px] text-muted">{ERRORS.explainOfflineHindi.hi}</p>}
+          <p className="whitespace-pre-line text-[19px] leading-relaxed text-ink" data-testid="explanation">{text}</p>
+          <p className="mt-3 text-[18px] text-muted">{t("aiNote")}</p>
 
           {online && (
             <div className="mt-4 border-t border-line pt-4">
               {chat.map((c, i) => (
                 <div key={i} className="mb-3 space-y-2">
-                  <p className="ml-8 rounded-2xl rounded-br-md bg-brand-700 px-4 py-2.5 text-[17px] text-white">{c.q}</p>
-                  <div className="mr-4 rounded-2xl rounded-bl-md bg-brand-50 px-4 py-2.5">
-                    <p className="whitespace-pre-line text-[17px] leading-relaxed">{c.a}</p>
+                  <p className="ml-8 rounded-2xl rounded-br-md bg-ink px-4 py-2.5 text-[19px] text-white">{c.q}</p>
+                  <div className="mr-4 rounded-2xl rounded-bl-md bg-sand px-4 py-2.5">
+                    <p className="whitespace-pre-line text-[19px] leading-relaxed">{c.a}</p>
                     <div className="mt-1.5"><SourceChip source={c.source} /></div>
                   </div>
                 </div>
               ))}
               <form onSubmit={ask} className="flex gap-2">
-                <input value={q} onChange={(e) => setQ(e.target.value)} className={cx(inputCls, "text-[17px]")} placeholder={t("askPlaceholder")} aria-label={t("askMore")} />
-                <button disabled={asking} className="tap grid w-14 shrink-0 place-items-center rounded-2xl bg-brand-700 text-white disabled:opacity-50" aria-label={t("askMore")}>
+                <input value={q} onChange={(e) => setQ(e.target.value)} className={inputCls} placeholder={t("askPlaceholder")} aria-label={t("askMore")} />
+                <button disabled={asking} className="grid w-16 shrink-0 place-items-center rounded-2xl border-[1.5px] border-edge text-ink disabled:opacity-50" aria-label={t("askMore")}>
                   <Send size={22} />
                 </button>
               </form>
@@ -248,7 +257,7 @@ function Explain({ recordIndex }: { recordIndex: number }) {
           )}
         </>
       )}
-    </Card>
+    </div>
   );
 }
 
@@ -269,14 +278,14 @@ function SaveSheet({ open, onClose, onSaved }: { open: boolean; onClose: () => v
   }
   return (
     <Sheet open={open} onClose={onClose} title={t("saveToCabinet")}>
-      <p className="mb-2 text-[16px] font-semibold">{t("forWhom")}</p>
+      <p className="mb-2 text-[19px] font-semibold">{t("forWhom")}</p>
       <div className="flex flex-wrap gap-2">
         {WHO[lang].map((w) => (
-          <button key={w} onClick={() => setWho(w)} className={cx("min-h-12 rounded-full border px-5 text-[17px] font-semibold", who === w ? "border-brand-600 bg-brand-700 text-white" : "border-line bg-white text-ink")}>{w}</button>
+          <button key={w} onClick={() => setWho(w)} className={cx("min-h-12 rounded-full border-[1.5px] px-5 text-[19px] font-semibold", who === w ? "border-ink bg-ink text-white" : "border-edge text-ink")}>{w}</button>
         ))}
       </div>
       <input className={cx(inputCls, "mt-3")} value={who} onChange={(e) => setWho(e.target.value)} placeholder={t("name")} aria-label={t("forWhom")} />
-      <p className="mb-2 mt-4 text-[16px] font-semibold">{t("expiry")}</p>
+      <p className="mb-2 mt-4 text-[19px] font-semibold">{t("expiry")}</p>
       <input className={cx(inputCls, "num")} value={expiry} onChange={(e) => setExpiry(e.target.value)} placeholder="MM/YYYY" aria-label={t("expiry")} />
       <Button full className="mt-5" icon={<PackagePlus size={21} />} onClick={save}>{t("save")}</Button>
     </Sheet>
@@ -315,20 +324,20 @@ function FamilySheet({ open, onClose, onSent }: { open: boolean; onClose: () => 
 
   return (
     <Sheet open={open} onClose={onClose} title={t("alertFamily")}>
-      <p className="mb-2 flex items-center gap-1.5 text-[14px] font-bold text-muted" data-testid="family-preview-label">
+      <p className="mb-2 text-[18px] font-semibold text-muted" data-testid="family-preview-label">
         {lang === "hi" ? "बिल्कुल यही संदेश भेजा जाएगा" : "Exactly this message will be shared"}
       </p>
-      <pre className="mb-4 whitespace-pre-wrap [overflow-wrap:anywhere] rounded-2xl bg-white p-4 font-sans text-[15px] leading-snug text-ink shadow-soft" data-testid="family-msg">{text}</pre>
-      {queued && <p className="mb-3 flex items-center gap-2 rounded-2xl bg-brand-50 px-4 py-3 text-[16px] font-semibold text-brand-800"><BellRing size={20} /> {queued}: {t("queued")}</p>}
-      <p className="mb-2 text-[16px] font-semibold">{t("sendTo")}</p>
+      <pre className="mb-4 whitespace-pre-wrap [overflow-wrap:anywhere] rounded-2xl border border-line bg-surface p-4 font-sans text-[18px] leading-snug text-ink" data-testid="family-msg">{text}</pre>
+      {queued && <p className="mb-3 flex items-start gap-2 rounded-2xl bg-sand px-4 py-3 text-[18px] font-semibold text-ink"><BellRing size={20} /> {queued}: {t("queued")}</p>}
+      <p className="mb-2 text-[19px] font-semibold">{t("sendTo")}</p>
       <div className="space-y-2">
         {members.map((m) => (
-          <Button key={m.id} full variant="secondary" className="justify-start" icon={<MessageCircle size={21} className="text-brand-700" />} onClick={() => send(m.name, m.phone)}>
+          <Button key={m.id} full variant="secondary" className="justify-start" icon={<MessageCircle size={21} />} onClick={() => send(m.name, m.phone)}>
             {m.name}{m.relation ? ` · ${m.relation}` : ""}
           </Button>
         ))}
         {!members.length && (
-          <Button full variant="soft" onClick={() => { onClose(); go({ name: "family" }); }}>{t("noFamily")}</Button>
+          <Button full variant="secondary" onClick={() => { onClose(); go({ name: "family" }); }}>{t("noFamily")}</Button>
         )}
         <Button full variant="ghost" icon={<Send size={20} />} onClick={() => send(lang === "hi" ? "कोई भी" : "anyone")}>{t("shareAnyone")}</Button>
       </div>

@@ -1,32 +1,28 @@
 @import "tailwindcss";
 @import "./theme.css";
-@import "@fontsource-variable/plus-jakarta-sans";
-@import "@fontsource-variable/noto-sans-devanagari";
+@import "@fontsource/tiro-devanagari-hindi/400.css";
+@import "@fontsource/mukta/400.css";
+@import "@fontsource/mukta/500.css";
+@import "@fontsource/mukta/600.css";
+@import "@fontsource/mukta/700.css";
+@import "@fontsource/atkinson-hyperlegible-next/500.css";
+@import "@fontsource/atkinson-hyperlegible-next/700.css";
 
 /* Tailwind tokens: every one points at a variable in theme.css. */
 @theme {
-  --font-sans: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", "Noto Sans Devanagari Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-hi: "Noto Sans Devanagari Variable", "Noto Sans Devanagari", "Plus Jakarta Sans Variable", system-ui, sans-serif;
+  --font-sans: "Mukta", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-serif: "Tiro Devanagari Hindi", system-ui, -apple-system, "Segoe UI", Roboto, serif;
+  --font-code: "Atkinson Hyperlegible Next", "Mukta", system-ui, sans-serif;
 
-  --color-brand-50: var(--violet-50);
-  --color-brand-100: var(--violet-100);
-  --color-brand-200: var(--violet-200);
-  --color-brand-300: var(--violet-300);
-  --color-brand-400: var(--violet-400);
-  --color-brand-500: var(--violet-500);
-  --color-brand-600: var(--violet-600);
-  --color-brand-700: var(--violet-700);
-  --color-brand-800: var(--brand-2);
-  --color-brand-900: var(--brand);
-  --color-accent: var(--accent);
-  --color-accent-strong: var(--accent-strong);
-  --color-accent-soft: var(--accent-soft);
-  --color-white: var(--card);
-
-  --color-paper: var(--bg);
-  --color-ink: var(--text);
-  --color-muted: var(--text-muted);
-  --color-line: var(--border);
+  --color-paper: var(--canvas);
+  --color-surface: var(--surface);
+  --color-sand: var(--sand);
+  --color-ink: var(--ink);
+  --color-muted: var(--stone);
+  --color-line: var(--line);
+  --color-edge: var(--edge);
+  --color-cta: var(--cta);
+  --color-cta-deep: var(--cta-deep);
   --color-frame: var(--frame);
 
   --color-red-bar: var(--result-red);
@@ -42,97 +38,96 @@
   --color-grey-line: var(--result-grey-line);
   --color-grey-ink: var(--result-grey-text);
 
-  --shadow-soft: var(--shadow-card);
-  --shadow-lift: var(--shadow-raised);
-  --shadow-accent: var(--shadow-accent);
-  --radius-card: var(--radius-card);
+  --shadow-sheet: var(--shadow-sheet);
+  --shadow-rest: var(--shadow-rest);
 }
 
 html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
-  font-size: 18px;
-  line-height: 1.5;
-  color: var(--color-ink);
-  background: var(--bg);
+  font-size: 19px;
+  line-height: 1.45;
+  color: var(--ink);
+  background: var(--canvas);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
 }
-html[lang="hi"] body, html[lang="mr"] body { font-family: var(--font-hi); font-size: 19px; }
-h1, h2, h3 { font-weight: 700; letter-spacing: -0.01em; text-wrap: balance; }
-::selection { background: var(--accent-soft); color: var(--text); }
+::selection { background: var(--sand); color: var(--ink); }
+@media (min-width: 640px) { body { background: var(--desk-bg); } }
 
-@media (min-width: 640px) {
-  body {
-    background:
-      radial-gradient(1200px 600px at 10% -10%, var(--desk-glow-1) 0%, transparent 60%),
-      radial-gradient(900px 500px at 110% 110%, var(--desk-glow-2) 0%, transparent 55%),
-      var(--desk-bg);
-  }
-}
+/* Headlines: the serif carries Hindi and English. Other scripts use system fonts,
+   set smaller and heavier because their words run long. */
+.display, .title, .lead { font-family: var(--font-serif); font-weight: 400; text-wrap: balance; overflow-wrap: break-word; }
+.display { font-size: 40px; line-height: 1.2; }
+.title { font-size: 36px; line-height: 1.22; }
+.lead { font-size: 25px; line-height: 1.34; }
+html:is([lang="ta"], [lang="kn"], [lang="pa"], [lang="gu"]) :is(.display, .title) { font-size: 28px; line-height: 1.34; font-weight: 600; }
+html:is([lang="ta"], [lang="kn"], [lang="pa"], [lang="gu"]) .lead { font-size: 21px; line-height: 1.4; font-weight: 600; }
 
 /* Visible focus on every interactive element (keyboard, switch access, assistive tech). */
-:focus-visible { outline: 3px solid var(--accent-strong); outline-offset: 3px; border-radius: 12px; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.on-field :focus-visible { outline-color: currentColor; }
 button { cursor: pointer; }
-
-/* Bottom nav labels: short words beside an icon. Wrap only between words, never inside one. */
-.nav-label { font-size: 15px; line-height: 1.2; overflow-wrap: normal; word-break: keep-all; hyphens: manual; }
-html:is([lang="ta"], [lang="kn"]) .nav-label { font-size: 14px; }
-
-/* Readability floor (UI audit #4): no text under 18px on any screen. Every small size
-   used in the app is lifted here, so one rule covers all screens and languages. */
-[class~="text-[11px]"], [class~="text-[12px]"], [class~="text-[12.5px]"], [class~="text-[13px]"],
-[class~="text-[13.5px]"], [class~="text-[14px]"], [class~="text-[14.5px]"], [class~="text-[15px]"],
-[class~="text-[15.5px]"], [class~="text-[16px]"], [class~="text-[17px]"], [class~="text-[17.5px]"] {
-  font-size: 18px !important;
-}
 input, textarea, select { font: inherit; }
 
+/* Batch numbers: Atkinson Hyperlegible, so 0 and O look different. */
+.num { font-family: var(--font-code); font-variant-numeric: tabular-nums slashed-zero; letter-spacing: 0.02em; }
+
+/* Bottom nav labels: wrap only between words, never inside one. */
+.nav-label { font-size: 18px; line-height: 1.15; overflow-wrap: normal; word-break: keep-all; hyphens: manual; }
+html:is([lang="ta"], [lang="kn"], [lang="gu"], [lang="pa"]) .nav-label { font-size: 14px; }
+
+/* The first screen of Home and Result: the viewport minus the bottom bar. */
+.first-screen { min-height: calc(100dvh - 77px); }
+.scene { height: 45dvh; }
+@media (min-width: 640px) {
+  .first-screen { min-height: calc(min(900px, 100dvh - 64px) - 97px); }
+  .scene { height: calc(min(900px, 100dvh - 64px) * .45); }
+}
+
 .tap { min-height: 56px; }
-.num { font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
+/* Long result sentences step down so the whole answer stays on the first screen. */
+.result-title.long { font-size: 31px; }
+@media (max-height: 780px) {
+  .result-title { font-size: 29px; }
+  .result-title.long { font-size: 27px; }
+  .on-field > header { padding-top: 6px; }
+  .on-field > header > div:first-child { min-height: 52px; }
+  .result-word-row { margin-top: 6px; }
+  .result-word-row > svg { width: 34px; height: 34px; }
+}
+html:is([lang="ta"], [lang="kn"], [lang="pa"], [lang="gu"]) .result-title { font-size: 22px; line-height: 1.3; }
+html:is([lang="ta"], [lang="kn"], [lang="pa"], [lang="gu"]) :is(.result-note, .result-action, .result-word-row > span) { font-size: 18px; line-height: 1.35; }
+html:is([lang="ta"], [lang="kn"], [lang="pa"], [lang="gu"]) .result-word-row > svg { width: 30px; height: 30px; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { scrollbar-width: none; }
 
-@keyframes pulse-ring {
-  0% { transform: scale(0.9); opacity: 0.55; }
-  100% { transform: scale(1.65); opacity: 0; }
-}
-.ring-pulse { animation: pulse-ring 1.8s cubic-bezier(0.2, 0.6, 0.3, 1) infinite; }
-.ring-pulse.delay { animation-delay: 0.9s; }
-
-@media (prefers-reduced-motion: reduce) {
-  .ring-pulse { animation: none; opacity: 0; }
-}
+@keyframes pulse-ring { 0% { transform: scale(.95); opacity: .5; } 100% { transform: scale(1.55); opacity: 0; } }
+.ring-pulse { animation: pulse-ring 2.4s ease-out infinite; }
+.ring-pulse.delay { animation-delay: 1.2s; }
+/* The waiting mic breathes. */
+@keyframes breathe { 0%, 100% { transform: scale(1); opacity: .7; } 50% { transform: scale(1.09); opacity: 1; } }
+.breathe { animation: breathe 4.2s ease-in-out infinite; }
+.breathe.delay { animation-delay: .5s; }
 
 /* Letter-spacing breaks Devanagari conjuncts: never track Hindi labels. */
 html[lang="hi"] [class*="tracking-"] { letter-spacing: 0 !important; }
 
-/* Smooth taps and screen changes. */
-button, a, input, select, textarea { transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease), box-shadow var(--dur) var(--ease), transform 150ms var(--ease), opacity var(--dur) var(--ease); }
-
-/* Indigo hero with a very faint geometric pattern. */
-.hero-brand {
-  color: var(--bg);
-  background-color: var(--brand);
-  background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 44 44'%3E%3Cpath d='M22 2 40 12v20L22 42 4 32V12Z' fill='none' stroke='white' stroke-opacity='.07' stroke-width='1'/%3E%3C/svg%3E"),
-    linear-gradient(135deg, var(--brand) 0%, var(--brand-2) 100%);
-  background-size: 44px 44px, auto;
-}
-
-/* Mic: gentle violet glow while listening. */
-@keyframes mic-glow {
-  0%, 100% { box-shadow: 0 0 0 0 var(--accent-glow), var(--shadow-accent); }
-  50% { box-shadow: 0 0 0 18px var(--accent-glow-0), var(--shadow-accent); }
-}
-.mic-glow { animation: mic-glow 1.6s ease-in-out infinite; }
+button, a, input, select, textarea, summary { transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease), transform var(--dur) var(--ease), opacity var(--dur) var(--ease); }
 
 /* Skeleton loaders. */
 @keyframes shimmer { 100% { transform: translateX(100%); } }
-.skeleton { position: relative; overflow: hidden; background: var(--accent-soft); border-radius: 12px; }
-.skeleton::after { content: ""; position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(90deg, transparent, var(--glint), transparent); animation: shimmer 1.4s infinite; }
-
+.skeleton { position: relative; overflow: hidden; background: var(--sand); border-radius: 12px; }
+.skeleton::after { content: ""; position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(90deg, transparent, var(--surface), transparent); animation: shimmer 1.4s infinite; }
 
 @media (prefers-reduced-motion: reduce) {
+  .ring-pulse { animation: none; opacity: 0; }
+  .breathe { animation: none; }
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
+
+/* Tamil, Kannada, Punjabi and Gujarati labels run long: icon goes above the words. */
+html:is([lang="ta"], [lang="kn"], [lang="pa"], [lang="gu"]) .quiet-actions > button { flex-direction: column; gap: 2px; padding: 8px 6px; border-radius: 24px; line-height: 1.25; }
+
+/* Long regional text: the data date goes under the action card so the answer and the button come first. */
+html:is([lang="ta"], [lang="kn"], [lang="pa"], [lang="gu"]) .result-date { order: 1; margin-top: 12px; border-bottom-width: 0; padding-bottom: 0; }

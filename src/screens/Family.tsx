@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
-import { MessageCircle, Plus, ShieldCheck, Trash2, UserRound } from "lucide-react";
+import { MessageCircle, Plus, ShieldCheck, Trash2 } from "lucide-react";
 import { useApp } from "../state";
 import { FamilyPush } from "../components/FamilyPush";
-import { Button, Card, Field, Page, inputCls, cx } from "../components/ui";
+import { Button, Field, Page, inputCls, cx } from "../components/ui";
 import { Sheet } from "../components/Sheet";
 import { db, type FamilyMember } from "../lib/db";
 
@@ -15,38 +15,32 @@ export default function Family() {
 
   return (
     <Page title={t("family")} onBack={() => go({ name: "home" })}>
-      <Card className="mb-4 flex gap-3 bg-brand-50/60 p-4">
-        <MessageCircle className="mt-0.5 shrink-0 text-brand-700" />
-        <p className="text-[16px] leading-snug text-brand-900">{t("familyIntro")}</p>
-      </Card>
-      <div className="space-y-3">
+      <p className="mb-5 text-[20px] leading-snug text-muted">{t("familyIntro")}</p>
+      <div>
         {list.map((m) => (
-          <Card key={m.id} className="flex items-center gap-3 p-4">
-            <span className="grid h-12 w-12 place-items-center rounded-full bg-brand-700 text-[19px] font-bold text-white">{m.name.slice(0, 1)}</span>
-            <span className="flex-1">
-              <span className="block text-[19px] font-bold">{m.name}{m.relation ? <span className="font-medium text-muted"> · {m.relation}</span> : null}</span>
-              <span className="num block text-[15px] text-muted">+{m.phone}</span>
-              <span className="mt-0.5 inline-flex items-center gap-1 text-[13px] font-semibold text-brand-700"><ShieldCheck size={14} /> {lang === "hi" ? "मंज़ूरी दी" : "Consent given"}</span>
+          <div key={m.id} className="flex items-center gap-3 border-t border-line py-4">
+            <span className="grid h-13 w-13 shrink-0 place-items-center rounded-full bg-sand font-serif text-[24px] text-ink">{m.name.slice(0, 1)}</span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-[21px] font-bold [overflow-wrap:anywhere]">{m.name}{m.relation ? <span className="font-medium text-muted"> · {m.relation}</span> : null}</span>
+              <span className="num block text-[19px] text-muted">+{m.phone}</span>
+              <span className="inline-flex items-center gap-1.5 text-[18px] text-muted"><ShieldCheck size={17} /> {lang === "hi" ? "मंज़ूरी दी" : "Consent given"}</span>
             </span>
-            <button onClick={async () => { await db.family.delete(m.id!); load(); }} className="grid h-12 w-12 place-items-center rounded-2xl text-muted hover:bg-red-soft hover:text-red-ink" aria-label={t("remove")}>
+            <button onClick={async () => { await db.family.delete(m.id!); load(); }} className="grid h-12 w-12 shrink-0 place-items-center rounded-full border-[1.5px] border-edge text-muted hover:bg-sand" aria-label={t("remove")}>
               <Trash2 size={20} />
             </button>
-          </Card>
+          </div>
         ))}
         {!list.length && (
-          <Card className="flex flex-col items-center gap-3 overflow-hidden px-6 py-9 text-center" >
-            <span className="relative grid h-20 w-20 place-items-center rounded-[28px] bg-gradient-to-br from-brand-50 to-accent-soft text-brand-700 shadow-soft">
-              <UserRound size={38} />
-              <span className="absolute -right-1.5 -top-1.5 grid h-8 w-8 place-items-center rounded-full bg-accent-strong text-white shadow-soft"><MessageCircle size={17} /></span>
-            </span>
-            <p className="max-w-[26ch] text-[20px] font-bold leading-snug text-ink" data-testid="family-empty">
+          <div className="flex flex-col items-center gap-4 pb-2 text-center">
+            <MessageCircle size={64} strokeWidth={1.1} className="text-muted" aria-hidden />
+            <p className="lead text-ink" data-testid="family-empty">
               {lang === "hi" ? "किसी दवा पर चेतावनी आए, तो आपके बेटे या बेटी को तुरंत पता चल सकता है" : "Your son or daughter can get an alert if a saved medicine is flagged"}
             </p>
-            <p className="text-[15px] text-muted">{lang === "hi" ? "WhatsApp पर, सिर्फ़ आपकी मंज़ूरी से।" : "On WhatsApp, only with your consent."}</p>
-          </Card>
+            <p className="text-[19px] text-muted">{lang === "hi" ? "WhatsApp पर, सिर्फ़ आपकी मंज़ूरी से।" : "On WhatsApp, only with your consent."}</p>
+          </div>
         )}
       </div>
-      <Button full className="mt-4" icon={<Plus size={22} />} onClick={() => setOpen(true)} data-testid="add-family">{t("addFamily")}</Button>
+      <Button full className="my-5" icon={<Plus size={22} />} onClick={() => setOpen(true)} data-testid="add-family">{t("addFamily")}</Button>
       <FamilyPush />
       <AddMember open={open} onClose={() => setOpen(false)} onSaved={load} />
     </Page>
@@ -79,9 +73,9 @@ function AddMember({ open, onClose, onSaved }: { open: boolean; onClose: () => v
         <Field label={t("phone")} hint="+91">
           <input className={cx(inputCls, "num")} value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" placeholder="98xxxxxxxx" />
         </Field>
-        <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-line bg-white p-4">
-          <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-1 h-6 w-6 shrink-0 accent-brand-700" />
-          <span className="text-[16px] leading-snug">{t("consent")}</span>
+        <label className="flex cursor-pointer items-start gap-3 rounded-2xl border-[1.5px] border-edge bg-surface p-4">
+          <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-1 h-7 w-7 shrink-0 accent-ink" />
+          <span className="text-[19px] leading-snug">{t("consent")}</span>
         </label>
         <Button full disabled={!valid} onClick={save}>{t("save")}</Button>
       </div>

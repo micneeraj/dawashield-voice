@@ -1,19 +1,16 @@
 import { Bell, Camera, Cloud, Database, Flag, Lock, Mic, ShieldCheck, Smartphone } from "lucide-react";
 import type { ReactNode } from "react";
 import { useApp } from "../state";
-import { Card, Disclaimer, Page } from "../components/ui";
+import { Disclaimer, Page } from "../components/ui";
 import { LogoMark } from "../components/Logo";
 import { monthLabel } from "../lib/format";
 
 function Item({ icon, title, children }: { icon: ReactNode; title: string; children: ReactNode }) {
   return (
-    <div className="flex gap-3 border-t border-line/70 py-4 first:border-t-0 first:pt-0">
-      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-brand-50 text-brand-700">{icon}</span>
-      <span>
-        <b className="block text-[17px]">{title}</b>
-        <span className="block text-[16px] leading-snug text-muted">{children}</span>
-      </span>
-    </div>
+    <section className="border-t border-line py-5">
+      <h2 className="lead mb-1 flex items-start gap-3 text-ink"><span className="mt-1 shrink-0 text-muted">{icon}</span>{title}</h2>
+      <p className="text-[19px] leading-normal text-muted">{children}</p>
+    </section>
   );
 }
 
@@ -22,7 +19,7 @@ export function Privacy() {
   const hi = lang === "hi";
   return (
     <Page title={t("privacy")}>
-      <Card className="p-5">
+      <div>
         <Item icon={<Mic size={22} />} title={hi ? "आवाज़" : "Voice"}>
           {hi ? "हिन्दी/अंग्रेज़ी में ब्राउज़र आवाज़ को शब्दों में बदलता है; भाषा-पैक होने पर यह फ़ोन पर ही होता है। अन्य भाषाओं में (या जब ब्राउज़र यह न कर सके) 8 सेकंड तक की आवाज़ एक बार Google Gemini को केवल शब्दों में लिखने के लिए भेजी जाती है। आवाज़ कहीं सेव नहीं होती।"
               : "In Hindi / English the browser turns your voice into text; with the language pack this happens on the phone. In other languages (or when the browser cannot), up to 8 seconds of audio is sent once to Google Gemini only to write it as text. Your voice is never stored."}
@@ -50,8 +47,8 @@ export function Privacy() {
         <Item icon={<Lock size={22} />} title={hi ? "विश्लेषण नहीं" : "No tracking"}>
           {hi ? "कोई विज्ञापन या ट्रैकिंग नहीं।" : "No ads, no analytics, no tracking."}
         </Item>
-      </Card>
-      <Disclaimer className="mt-5" />
+      </div>
+      <Disclaimer className="border-t border-line pt-5" />
     </Page>
   );
 }
@@ -62,15 +59,15 @@ export function About() {
   const m = dataset?.meta;
   return (
     <Page title={t("about")}>
-      <Card className="flex flex-col items-center p-6 text-center">
-        <LogoMark size={72} />
-        <h2 className="mt-3 text-[26px] font-bold">{hi ? "दवा कवच" : "DawaShield"}</h2>
-        <p className="mt-2 text-[17px] leading-snug text-muted">
+      <div className="flex flex-col items-center pb-6 text-center">
+        <LogoMark size={88} />
+        <h2 className="title mt-3">{hi ? "दवा कवच" : "DawaShield"}</h2>
+        <p className="mt-2 text-[20px] leading-normal text-muted">
           {hi ? "माँ की दवा की अलमारी को सुरक्षा की जानकारी के लिए इंटरनेट, अंग्रेज़ी या बैच नंबर की समझ की ज़रूरत नहीं होनी चाहिए।"
               : "Your mother's medicine cabinet shouldn't need an internet connection, English literacy or a technical understanding of batch numbers to stay informed about medicine safety."}
         </p>
-      </Card>
-      <Card className="mt-4 p-5">
+      </div>
+      <div>
         <Item icon={<ShieldCheck size={22} />} title={hi ? "तीन ही नतीजे" : "Only three results"}>
           {hi ? "लाल: सरकारी चेतावनी से मेल। पीला: मिलता-जुलता, पक्का कीजिए। धूसर: सूची में नहीं मिला — यह सुरक्षा की गारंटी नहीं। ऐप कभी नहीं कहता कि दवा सुरक्षित है।"
               : "Red: matches an official alert. Amber: possible match, please confirm. Grey: not found in the list — not a safety guarantee. The app never says a medicine is safe."}
@@ -83,13 +80,13 @@ export function About() {
           {m ? (hi ? `CDSCO के ${m.records.toLocaleString("en-IN")} रिकॉर्ड, ${monthLabel(m.earliestMonth, lang)} से ${monthLabel(m.latestMonth, lang)} तक। कुछ राज्य हर महीने जानकारी नहीं भेजते।`
                     : `${m.records.toLocaleString("en-IN")} CDSCO records, ${monthLabel(m.earliestMonth, lang)} to ${monthLabel(m.latestMonth, lang)}. Some states do not report every month.`) : "CDSCO"}
         </Item>
-      </Card>
-      <div className="mt-5 flex flex-col items-center gap-1 text-center text-[14px] text-muted">
+      </div>
+      <div className="flex flex-col items-center gap-1 border-t border-line py-5 text-center text-[18px] text-muted">
         <span>Built by Neeraj Kumar</span>
         <span>MIT licence</span>
         <span>#BuildHybridAI 2026</span>
       </div>
-      <Disclaimer className="mt-3" />
+      <Disclaimer />
     </Page>
   );
 }

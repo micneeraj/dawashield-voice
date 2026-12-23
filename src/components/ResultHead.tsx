@@ -1,12 +1,12 @@
 // The top of every result: colour, headline, data freshness right beside it,
 // NSQ vs spurious on RED, one-line WHY on AMBER, the GREY company note, and the
 // calm "Can't read clearly" state. Every word is pre-written (messages.ts).
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { motion } from "framer-motion";
-import { CalendarClock, Camera, ChevronDown, Database, Grid3x3, Hand, Info, ShieldAlert } from "lucide-react";
+import { Camera, ChevronDown, Grid3x3, Info, ShieldAlert } from "lucide-react";
 import { useApp, type CheckState } from "../state";
-import { Button, Card, LEVEL_STYLE, cx } from "./ui";
-import { PipelineStrip } from "./ResultParts";
+import { Button, LEVEL_STYLE, cx } from "./ui";
+import { TopBar } from "./TopBar";
 import { RecordCard } from "./RecordCard";
 import { BatchKeypad } from "./Keypad";
 import { ACTION, AMBER_REASON, AMBER_TITLE, GREY_NOTE, INFO_TOOL, RED_TYPE, RESULT, actionKey, amberKind, fillNote } from "../content/messages";
@@ -26,19 +26,22 @@ const L = {
   type: { hi: "प्रकार", en: "Type" },
 };
 
-/** "Official data checked up to <month>" + "Next update expected: <date>", next to the headline. */
+/** "Official data checked up to <month>" + "Next update expected: <date>", on every result. */
 export function FreshnessLine({ className }: { className?: string }) {
   const { lang, dataMeta } = useApp();
   const next = nextUpdateExpected(dataMeta?.latestMonth);
   return (
-    <div className={cx("flex flex-wrap gap-x-4 gap-y-1 text-[14.5px] font-semibold text-ink/80", className)} data-testid="result-freshness">
-      <span className="flex items-start gap-1.5"><Database size={17} className="mt-1 shrink-0" aria-hidden /> <span>{L.upTo[lang]}: <b className="text-ink" data-testid="result-upto">{monthLabel(dataMeta?.latestMonth, lang)}</b></span></span>
-      {next && <span className="flex items-start gap-1.5"><CalendarClock size={17} className="mt-1 shrink-0" aria-hidden /> <span>{L.next[lang]}: <b className="text-ink" data-testid="result-next">{dateLabel(next.toISOString(), lang)}</b></span></span>}
+    <div className={cx("text-[18px] leading-snug", className)} data-testid="result-freshness">
+      <p>{L.upTo[lang]}: <b className="whitespace-nowrap" data-testid="result-upto">{monthLabel(dataMeta?.latestMonth, lang)}</b></p>
+      {next && <p>{L.next[lang]}: <b className="whitespace-nowrap" data-testid="result-next">{dateLabel(next.toISOString(), lang)}</b></p>}
     </div>
   );
 }
 
-export function ResultHeadline({ check }: { check: CheckState }) {
+/** The first screen of a result, in the result colour: icon and word, one large
+ *  sentence, the medicine, then the card with what to do now. Lower-priority
+ *  safety lines follow on the cream paper, never hidden. */
+export function ResultHeadline({ check, onBack, medicine, action }: { check: CheckState; onBack: () => void; medicine: ReactNode; action: ReactNode }) {
   const { lang } = useApp();
   const { result } = check;
   const level = result.level;
@@ -52,60 +55,63 @@ export function ResultHeadline({ check }: { check: CheckState }) {
     ? fillNote(GREY_NOTE[result.reason][lang], { medicine: (top.brand || displayName(top.name)).replace(/^\(|\)$/g, ""), month: monthLabel(top.month, lang) })
     : null;
   return (
-    <motion.section
-      initial={{ opacity: 0, y: 14, scale: 0.98 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={{ duration: 0.35, ease: "easeOut" }}
-      className={cx("relative overflow-hidden rounded-[24px] border-2 p-5 pl-7 shadow-soft", s.bg, s.line)}
-      data-testid="result"
-      data-level={level}
-      data-reason={result.reason}
-      aria-live="assertive"
-    >
-      <span className={cx("absolute inset-y-0 left-0 w-2.5", s.bar)} data-testid="result-bar" aria-hidden />
-      <div className="flex items-center gap-3">
-        <span className={cx("grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-white shadow-soft", s.ink)}>
-          <Icon size={30} strokeWidth={2.2} aria-hidden />
-        </span>
-        <span className={cx("text-[15px] font-bold", s.ink)} data-testid="result-word">{msg.word[lang]}</span>
-      </div>
-      <h2 className="mt-4 text-[28px] font-bold leading-tight text-ink" data-testid={level === "RED" ? "red-exact" : "result-title"}>{title}</h2>
-      <FreshnessLine className="mt-2" />
+    <section data-testid="result" data-level={level} data-reason={result.reason}>
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.4, ease: "easeOut" }}
+        className={cx("first-screen on-field flex flex-col px-6 pb-4", s.field)}
+        data-testid="result-bar"
+        aria-live="assertive"
+      >
+        <TopBar onBack={onBack} />
+        <FreshnessLine className="result-date mt-1 border-b border-current/35 pb-2" />
+        <div className="result-word-row mt-3 flex items-center gap-3">
+          <Icon size={46} strokeWidth={1.8} className="shrink-0" aria-hidden />
+          <span className="text-[23px] font-bold leading-tight" data-testid="result-word">{msg.word[lang]}</span>
+        </div>
+        <h1 className={cx("title result-title mt-2", title.length > 44 && "long")} data-testid={level === "RED" ? "red-exact" : "result-title"}>{title}</h1>
+        {level === "GREY" && <p className="result-note mt-2 text-[20px] font-semibold leading-snug" data-testid="result-body">{msg.body[lang]}</p>}
+        {medicine}
+        <div className="mt-auto pt-3">
+          {action}
+        </div>
+      </motion.div>
 
-      {type && top && (
-        <div className={cx("mt-3 rounded-2xl px-4 py-3", top.type === "SPURIOUS" ? "bg-red-ink text-white" : "bg-white/80 text-ink")} data-testid="red-type" data-type={top.type}>
-          <p className="text-[13px] font-bold opacity-80">{L.type[lang]}</p>
-          <p className="text-[19px] font-bold leading-snug">{type.label[lang]}</p>
-          <p className="mt-0.5 text-[16px] leading-snug">{type.line[lang]}</p>
-          {type.extra && <p className="mt-2 flex items-start gap-2 text-[17px] font-bold leading-snug" data-testid="spurious-extra"><ShieldAlert size={20} className="mt-0.5 shrink-0" aria-hidden /> {type.extra[lang]}</p>}
+      {(level !== "GREY" || note) && (
+        <div className="px-6">
+          {(level === "RED" || level === "UNREADABLE") && <p className="lead py-6 text-ink" data-testid="result-body">{msg.body[lang]}</p>}
+          {level === "AMBER" && AMBER_REASON[result.reason] && <p className="lead py-6 text-ink" data-testid="amber-why">{AMBER_REASON[result.reason][lang]}</p>}
+          {type && top && (
+            <div className="border-t border-line py-5" data-testid="red-type" data-type={top.type}>
+              <p className="text-[18px] text-muted">{L.type[lang]}</p>
+              <p className={cx("text-[21px] font-bold leading-snug", top.type === "SPURIOUS" ? "text-red-ink" : "text-ink")}>{type.label[lang]}</p>
+              <p className="mt-1 text-[19px] leading-snug">{type.line[lang]}</p>
+              {type.extra && <p className="mt-2 flex items-start gap-2 text-[20px] font-bold leading-snug text-red-ink" data-testid="spurious-extra"><ShieldAlert size={22} className="mt-0.5 shrink-0" aria-hidden /> {type.extra[lang]}</p>}
+            </div>
+          )}
+          {note && (
+            <p className="flex items-start gap-2.5 pt-6 text-[19px] leading-snug text-ink" data-testid="grey-note">
+              <Info size={20} className="mt-1 shrink-0 text-grey-ink" aria-hidden /> {note}
+            </p>
+          )}
         </div>
       )}
-
-      {level !== "AMBER" && <p className={cx("mt-3 leading-relaxed text-ink/90", level === "RED" ? "text-[18px] font-semibold" : "text-[18px]")} data-testid="result-body">{msg.body[lang]}</p>}
-      {level === "AMBER" && AMBER_REASON[result.reason] && (
-        <p className="mt-3 rounded-2xl bg-white/75 px-4 py-3 text-[17px] font-semibold leading-snug text-ink" data-testid="amber-why">{AMBER_REASON[result.reason][lang]}</p>
-      )}
-      {note && (
-        <p className="mt-3 flex items-start gap-2 rounded-2xl bg-white/75 px-4 py-3 text-[15.5px] leading-snug text-ink" data-testid="grey-note">
-          <Info size={17} className="mt-0.5 shrink-0 text-grey-ink" aria-hidden /> {note}
-        </p>
-      )}
-      {level !== "UNREADABLE" && <PipelineStrip check={check} />}
-    </motion.section>
+    </section>
   );
 }
 
-/** Big "What should I do?" card: the one action, repeated in large type. */
-export function WhatToDo({ check }: { check: CheckState }) {
+/** The one card on the first screen: what to do now, and the one main button. */
+export function WhatToDo({ check, children }: { check: CheckState; children?: ReactNode }) {
   const { lang } = useApp();
   const { result } = check;
   const k = actionKey(result.level, result.reason, result.records[0]?.type);
-  const s = LEVEL_STYLE[result.level];
   return (
-    <Card className={cx("mt-4 border-2 p-5", s.line)} data-testid="what-to-do" data-action={k}>
-      <h3 className="flex items-center gap-2 text-[17px] font-bold text-muted"><Hand size={20} aria-hidden /> {L.todo[lang]}</h3>
-      <p className="mt-2 text-[26px] font-bold leading-snug text-ink">{ACTION[k][lang]}</p>
-    </Card>
+    <div className="rounded-[28px] bg-surface p-4 text-ink shadow-rest" data-testid="what-to-do" data-action={k}>
+      <h2 className="text-[18px] font-semibold text-muted">{L.todo[lang]}</h2>
+      <p className="result-action mt-1 text-[22px] font-semibold leading-snug">{ACTION[k][lang]}</p>
+      {children && <div className="mt-3">{children}</div>}
+    </div>
   );
 }
 
@@ -116,13 +122,13 @@ export function OtherMedicineDetails({ check }: { check: CheckState }) {
   const r = check.result.records[0];
   if (!r) return null;
   return (
-    <div className="mt-3">
-      <button className="tap inline-flex items-center gap-1.5 px-1 text-[15px] font-semibold text-brand-800 underline underline-offset-4" onClick={() => setOpen(!open)} aria-expanded={open} data-testid="see-details">
-        <ChevronDown size={17} className={cx("transition", open && "rotate-180")} /> {open ? L.hide[lang] : L.details[lang]}
+    <div className="px-6 pt-1">
+      <button className="inline-flex min-h-12 items-center gap-2 text-[19px] font-semibold text-ink underline underline-offset-4" onClick={() => setOpen(!open)} aria-expanded={open} data-testid="see-details">
+        <ChevronDown size={20} className={cx("transition", open && "rotate-180")} /> {open ? L.hide[lang] : L.details[lang]}
       </button>
       {open && (
         <div className="mt-2" data-testid="other-medicine-record">
-          <p className="mb-2 text-[14px] font-bold text-muted">{L.otherMed[lang]}</p>
+          <p className="mb-2 text-[18px] font-semibold text-muted">{L.otherMed[lang]}</p>
           <RecordCard r={r} />
         </div>
       )}
@@ -136,7 +142,7 @@ export function UnreadableActions({ check }: { check: CheckState }) {
   const runCheck = useRunCheck();
   const [keypad, setKeypad] = useState(false);
   return (
-    <div className="mt-4 grid gap-3" data-testid="unreadable-actions">
+    <div className="grid gap-3" data-testid="unreadable-actions">
       <Button full icon={<Grid3x3 size={22} />} onClick={() => setKeypad(true)} data-testid="unreadable-keypad">{L.keypad[lang]}</Button>
       <Button full variant="secondary" icon={<Camera size={22} />} onClick={() => go({ name: "photo", prefill: { name: check.input.name } })} data-testid="unreadable-retake">{L.retake[lang]}</Button>
       <BatchKeypad open={keypad} value={check.input.batch ?? ""} onClose={() => setKeypad(false)} onDone={(v) => {
@@ -151,8 +157,8 @@ export function UnreadableActions({ check }: { check: CheckState }) {
 export function InfoToolNote({ className }: { className?: string }) {
   const { lang } = useApp();
   return (
-    <p className={cx("flex items-start gap-2 rounded-2xl bg-paper px-4 py-3 text-[14.5px] leading-snug text-muted ring-1 ring-line", className)} role="note" data-testid="info-tool">
-      <Info size={16} className="mt-0.5 shrink-0" aria-hidden /> {INFO_TOOL[lang]}
+    <p className={cx("flex items-start gap-2.5 text-[18px] leading-snug text-muted", className)} role="note" data-testid="info-tool">
+      <Info size={18} className="mt-1 shrink-0" aria-hidden /> {INFO_TOOL[lang]}
     </p>
   );
 }

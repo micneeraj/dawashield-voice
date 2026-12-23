@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { BadgeCheck, BookOpenText, CalendarPlus, CalendarCheck, ExternalLink, FileText, Flag, PackagePlus, Receipt, ShieldAlert, Check, Database, Smartphone } from "lucide-react";
 import { useApp, type CheckState } from "../state";
-import { Button, Card, cx, inputCls } from "./ui";
+import { Button, Collapse, cx, inputCls } from "./ui";
 import { Sheet } from "./Sheet";
 import { GREY_STEPS, OFFICIAL, type Lang } from "../content/messages";
 import { explain } from "../content/templates";
@@ -53,20 +53,20 @@ const KINDS: { k: WrongKind; t: Record<Lang, string> }[] = [
 /** Three separate freshness facts: latest covered alert month, dataset last updated, last successful source check. */
 export function DataFreshness({ meta, className }: { meta?: DatasetMeta | null; className?: string }) {
   const { lang } = useApp();
-  const tile = "rounded-2xl bg-white px-3.5 py-2.5 ring-1 ring-line";
-  const label = "text-[12.5px] font-bold text-muted";
-  const value = "text-[17px] font-bold text-ink";
+  const row = "border-t border-line py-3";
+  const label = "text-[18px] leading-snug text-muted";
+  const value = "text-[20px] font-semibold text-ink";
   return (
-    <div className={cx("grid grid-cols-1 gap-2 sm:grid-cols-3", className)} data-testid="data-upto">
-      <div className={tile}>
+    <div className={cx(className)} data-testid="data-upto">
+      <div className={row}>
         <p className={label}>{L.checkedUpTo[lang]}</p>
         <p className={value} data-testid="checked-up-to">{monthLabel(meta?.latestMonth, lang)}</p>
       </div>
-      <div className={tile}>
+      <div className={row}>
         <p className={label}>{L.lastUpdated[lang]}</p>
         <p className={value} data-testid="last-updated">{dateLabel(meta?.lastSynced, lang)}</p>
       </div>
-      <div className={tile}>
+      <div className={row}>
         <p className={label}>{L.lastCheck[lang]}</p>
         <p className={value} data-testid="last-check">{meta?.lastChecked ? dateLabel(meta.lastChecked, lang) : "—"}</p>
       </div>
@@ -78,35 +78,32 @@ export function DataFreshness({ meta, className }: { meta?: DatasetMeta | null; 
 export function SourceBlock({ check }: { check: CheckState }) {
   const { lang, dataset } = useApp();
   const rs = check.result.records.slice(0, 3);
+  const link = "inline-flex min-h-12 items-center gap-2 rounded-full border-[1.5px] border-edge px-4 py-1 text-[19px] font-semibold text-ink hover:bg-sand";
   return (
-    <Card className="mt-4 p-5" >
-      <h3 className="mb-3 flex items-center gap-2 text-[18px] font-bold"><Database size={20} className="text-brand-600" aria-hidden /> {L.source[lang]}</h3>
+    <Collapse title={L.source[lang]} testId="source-details">
       {rs.length === 0 && (
         <div data-testid="source-none">
-          <p className="text-[16px] text-ink">{L.noRecord[lang]}</p>
-          <a href={OFFICIAL.portalUrl} target="_blank" rel="noreferrer" className="tap mt-2 inline-flex items-center gap-2 rounded-2xl bg-brand-50 px-4 text-[16px] font-semibold text-brand-800"><ExternalLink size={18} /> {L.portal[lang]}</a>
+          <p className="text-[19px] leading-snug text-ink">{L.noRecord[lang]}</p>
+          <a href={OFFICIAL.portalUrl} target="_blank" rel="noreferrer" className={cx(link, "mt-3")}><ExternalLink size={18} /> {L.portal[lang]}</a>
         </div>
       )}
-      <ul className="space-y-3">
+      <ul>
         {rs.map((r) => (
-          <li key={r.id} className="rounded-2xl bg-paper p-3.5" data-testid="source-record">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[15px] font-semibold text-muted">{L.alertMonth[lang]}:</span>
-              <b className="text-[16px] text-ink">{monthLabel(r.month, lang)}</b>
-              {r.status === "verified" && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-brand-700 px-2.5 py-0.5 text-[13px] font-bold text-white" data-testid="verified-badge"><BadgeCheck size={14} /> {L.verified[lang]}</span>
-              )}
-            </div>
-            <p className="mt-1 text-[15px] text-muted">{L.recordId[lang]}: <span className="num font-semibold text-ink" data-testid="record-id">{r.id}</span></p>
+          <li key={r.id} className="pb-4" data-testid="source-record">
+            <p className="text-[18px] text-muted">{L.alertMonth[lang]}: <b className="text-ink">{monthLabel(r.month, lang)}</b></p>
+            {r.status === "verified" && (
+              <p className="mt-1 flex items-center gap-1.5 text-[18px] font-semibold text-ink" data-testid="verified-badge"><BadgeCheck size={18} /> {L.verified[lang]}</p>
+            )}
+            <p className="text-[18px] text-muted">{L.recordId[lang]}: <span className="num font-semibold text-ink [overflow-wrap:anywhere]" data-testid="record-id">{r.id}</span></p>
             <div className="mt-2 flex flex-wrap gap-2">
-              <a href={officialLink(r).url} target="_blank" rel="noreferrer" className="tap inline-flex items-center gap-1.5 rounded-2xl bg-white px-3.5 text-[15px] font-semibold text-brand-800 ring-1 ring-line" data-testid="official-link" data-kind={officialLink(r).kind}>{officialLink(r).kind === "pdf" ? <FileText size={17} /> : <ExternalLink size={17} />} {officialLink(r).kind === "pdf" ? L.pdf[lang] : L.alertsPage[lang]}</a>
-              <a href={r.sourceUrl} target="_blank" rel="noreferrer" className="tap inline-flex items-center gap-1.5 rounded-2xl bg-white px-3.5 text-[15px] font-semibold text-brand-800 ring-1 ring-line"><ExternalLink size={17} /> {L.portal[lang]}</a>
+              <a href={officialLink(r).url} target="_blank" rel="noreferrer" className={link} data-testid="official-link" data-kind={officialLink(r).kind}>{officialLink(r).kind === "pdf" ? <FileText size={18} /> : <ExternalLink size={18} />} {officialLink(r).kind === "pdf" ? L.pdf[lang] : L.alertsPage[lang]}</a>
+              <a href={r.sourceUrl} target="_blank" rel="noreferrer" className={link}><ExternalLink size={18} /> {L.portal[lang]}</a>
             </div>
           </li>
         ))}
       </ul>
-      <DataFreshness meta={dataset?.meta} className="mt-3" />
-    </Card>
+      <DataFreshness meta={dataset?.meta} className="mt-2" />
+    </Collapse>
   );
 }
 
@@ -117,13 +114,12 @@ export function WhatItMeans({ check }: { check: CheckState }) {
   const paras = explain(result, input, lang, { expired: !!input.expiry && expiryStatus(input.expiry) === "expired", uncertain: input.uncertain });
   if (!paras.length) return null;
   return (
-    <Card className="mt-4 p-5" >
-      <h3 className="flex items-center gap-2 text-[18px] font-bold"><BookOpenText size={20} className="text-brand-600" aria-hidden /> {L.meaning[lang]}</h3>
-      <div className="mt-2 space-y-2" data-testid="template-explanation">
-        {paras.map((p, i) => <p key={i} className="text-[17.5px] leading-relaxed text-ink">{p}</p>)}
+    <Collapse title={L.meaning[lang]} testId="meaning-details">
+      <div className="space-y-3" data-testid="template-explanation">
+        {paras.map((p, i) => <p key={i} className="text-[19px] leading-relaxed text-ink">{p}</p>)}
       </div>
-      <p className="mt-3 flex items-center gap-1.5 text-[13.5px] text-muted"><Smartphone size={14} aria-hidden /> {L.meaningNote[lang]}</p>
-    </Card>
+      <p className="mt-3 flex items-start gap-2 text-[18px] leading-snug text-muted"><Smartphone size={17} className="mt-1 shrink-0" aria-hidden /> {L.meaningNote[lang]}</p>
+    </Collapse>
   );
 }
 
@@ -133,31 +129,31 @@ const STEP_ICON = { expiry: CalendarCheck, chemist: Receipt, save: PackagePlus, 
 export function GreyNextSteps({ saved, onSave, onReport }: { saved: boolean; onSave: () => void; onReport: () => void }) {
   const { lang } = useApp();
   return (
-    <Card className="mt-4 p-5" >
-      <h3 className="text-[19px] font-bold">{L.nextSteps[lang]}</h3>
-      <ol className="mt-3 space-y-3" data-testid="grey-steps">
+    <section className="border-t border-line py-6">
+      <h2 className="lead mb-2 text-ink">{L.nextSteps[lang]}</h2>
+      <ol data-testid="grey-steps">
         {GREY_STEPS.map((st) => {
           const Icon = STEP_ICON[st.key];
           return (
-            <li key={st.key} className="flex gap-3">
-              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-brand-50 text-brand-700"><Icon size={22} aria-hidden /></span>
-              <div className="flex-1">
-                <p className="text-[17px] font-bold leading-snug text-ink">{st.title[lang]}</p>
-                <p className="text-[15.5px] leading-snug text-muted">{st.body[lang]}</p>
+            <li key={st.key} className="flex gap-4 py-3">
+              <Icon size={28} strokeWidth={1.7} className="mt-1 shrink-0 text-muted" aria-hidden />
+              <div className="min-w-0 flex-1">
+                <p className="text-[20px] font-semibold leading-snug text-ink">{st.title[lang]}</p>
+                <p className="mt-0.5 text-[18px] leading-snug text-muted">{st.body[lang]}</p>
                 {st.key === "save" && (
-                  <Button variant={saved ? "soft" : "primary"} className="mt-2" icon={saved ? <Check size={20} /> : <PackagePlus size={20} />} onClick={() => !saved && onSave()} data-testid="grey-save">
+                  <Button variant="secondary" className="mt-3" icon={saved ? <Check size={20} /> : <PackagePlus size={20} />} onClick={() => !saved && onSave()} data-testid="grey-save">
                     {saved ? L.saved[lang] : L.saveOne[lang]}
                   </Button>
                 )}
                 {st.key === "report" && (
-                  <Button variant="secondary" className="mt-2" icon={<Flag size={20} />} onClick={onReport}>{L.reportSusp[lang]}</Button>
+                  <Button variant="secondary" className="mt-3" icon={<Flag size={20} />} onClick={onReport}>{L.reportSusp[lang]}</Button>
                 )}
               </div>
             </li>
           );
         })}
       </ol>
-    </Card>
+    </section>
   );
 }
 
@@ -168,7 +164,7 @@ export function CalendarButton({ name, expiry, who, className }: { name: string;
   const month = expiryMonth(expiry);
   if (!month) return null;
   return (
-    <Button variant="secondary" className={className} icon={done ? <Check size={20} /> : <CalendarPlus size={20} />} data-testid="ics-btn"
+    <Button variant="secondary" full className={className} icon={done ? <Check size={20} /> : <CalendarPlus size={20} />} data-testid="ics-btn"
       onClick={() => {
         const title = lang === "hi" ? `दवा की तारीख़ ख़त्म होने वाली है: ${name}` : `Medicine expiring soon: ${name}`;
         const desc = lang === "hi"
@@ -200,19 +196,19 @@ export function WrongResultSheet({ open, onClose, check }: { open: boolean; onCl
   return (
     <Sheet open={open} onClose={onClose} title={L.wrongTitle[lang]}>
       {state === "ok" ? (
-        <p className="rounded-2xl bg-brand-50 p-4 text-[17px] font-semibold text-brand-900" data-testid="wrong-thanks">{L.thanks[lang]}</p>
+        <p className="rounded-2xl bg-sand p-4 text-[19px] font-semibold text-ink" data-testid="wrong-thanks">{L.thanks[lang]}</p>
       ) : (
         <>
           <div className="space-y-2">
             {KINDS.map(({ k, t }) => (
-              <button key={k} onClick={() => setKind(k)} className={cx("flex min-h-14 w-full items-center rounded-2xl border-2 px-4 text-left text-[17px] font-semibold", kind === k ? "border-brand-600 bg-brand-50 text-brand-900" : "border-line bg-white text-ink")} data-testid="wrong-kind">
+              <button key={k} onClick={() => setKind(k)} className={cx("flex min-h-14 w-full items-center rounded-2xl border-[1.5px] px-4 py-2 text-left text-[19px] font-medium leading-snug", kind === k ? "border-ink bg-sand text-ink" : "border-line bg-surface text-ink")} data-testid="wrong-kind">
                 {t[lang]}
               </button>
             ))}
           </div>
-          <input className={cx(inputCls, "mt-3 text-[17px]")} value={note} maxLength={300} onChange={(e) => setNote(e.target.value)} placeholder={L.notePh[lang]} aria-label={L.notePh[lang]} />
-          <p className="mt-2 text-[14px] leading-snug text-muted">{L.wrongNote[lang]}</p>
-          {state === "fail" && <p className="mt-2 text-[15px] font-semibold text-ink">{L.failed[lang]}</p>}
+          <input className={cx(inputCls, "mt-3")} value={note} maxLength={300} onChange={(e) => setNote(e.target.value)} placeholder={L.notePh[lang]} aria-label={L.notePh[lang]} />
+          <p className="mt-2 text-[18px] leading-snug text-muted">{L.wrongNote[lang]}</p>
+          {state === "fail" && <p className="mt-2 text-[18px] font-semibold text-ink">{L.failed[lang]}</p>}
           <Button full className="mt-4" icon={<Flag size={20} />} disabled={!kind || state === "busy"} onClick={send} data-testid="wrong-send">{L.send[lang]}</Button>
         </>
       )}
@@ -222,7 +218,7 @@ export function WrongResultSheet({ open, onClose, check }: { open: boolean; onCl
 
 export function DemoBadge() {
   const { lang } = useApp();
-  return <p className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-red-soft px-3 py-1 text-[13px] font-bold text-red-ink" data-testid="demo-badge">{L.demo[lang]}</p>;
+  return <p className="mb-2 inline-block rounded-full border border-current px-3 text-[18px] font-semibold" data-testid="demo-badge">{L.demo[lang]}</p>;
 }
 
 export { L as RESULT_EXTRA_TEXT };

@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { ArrowRight, Check, Globe, WifiOff } from "lucide-react";
 import { useApp } from "../state";
 import { LogoMark } from "./Logo";
+import { HomeScene } from "./HomeScene";
 import { Button, cx, inputCls } from "./ui";
 import { NAME_SUGGEST, getNickname, languageTiles, setNickname } from "../lib/profile";
 
@@ -34,17 +35,17 @@ export function LanguageTiles({ onPicked }: { onPicked?: () => void }) {
           <button key={t.lang} role="radio" aria-checked={on} disabled={!active} lang={t.lang} translate="no"
             onClick={() => { setUiLang(t.lang); onPicked?.(); }} data-testid={`lang-${t.lang}`} data-ready={active ? "1" : "0"}
             className={cx(
-              "relative flex min-h-[84px] flex-col items-start justify-center rounded-[20px] border-2 px-4 py-3 text-left",
-              on ? "border-accent bg-accent-soft text-brand-900 shadow-soft" : "border-line bg-white text-ink hover:border-brand-300",
-              !active && "cursor-not-allowed border-dashed bg-paper hover:border-line",
+              "relative flex min-h-[84px] flex-col items-start justify-center rounded-[24px] border-[1.5px] px-4 py-3 text-left",
+              on ? "border-ink bg-ink text-white" : "border-edge text-ink hover:bg-sand",
+              !active && "cursor-not-allowed border-dashed hover:bg-transparent",
               // An odd count leaves one tile alone in the last row: that tile spans both columns.
               tiles.length % 2 === 1 && idx === tiles.length - 1 && "col-span-2",
             )}>
-            <span className={cx("text-[24px] font-bold leading-tight", !active && "text-muted")}>{t.native}</span>
-            <span className="mt-1 flex items-start gap-1.5 text-[13px] font-semibold leading-snug text-muted">
+            <span className={cx("pr-6 text-[24px] font-bold leading-tight", !active && "text-muted")}>{t.native}</span>
+            <span className={cx("mt-1 flex items-start gap-1.5 text-[18px] leading-snug", on ? "text-white" : "text-muted")}>
               {t.note === "offline" ? <><WifiOff size={16} className="mt-1 shrink-0" aria-hidden /> <span>{TXT.offline[lang]}</span></> : t.note === "online" ? <><Globe size={16} className="mt-1 shrink-0" aria-hidden /> <span>{TXT.online[lang]}</span></> : <><Globe size={16} className="mt-1 shrink-0" aria-hidden /> <span>{TXT.soon[lang]}</span></>}
             </span>
-            {on && <span className="absolute right-3 top-3 grid h-7 w-7 place-items-center rounded-full bg-accent-strong text-white"><Check size={16} aria-hidden /></span>}
+            {on && <Check size={22} className="absolute right-3 top-3" aria-hidden />}
           </button>
         );
       })}
@@ -57,13 +58,13 @@ export function NameField({ value, onChange }: { value: string; onChange: (v: st
   const { lang } = useApp();
   return (
     <div>
-      <label htmlFor="nickname" className="mb-1.5 flex items-baseline gap-2 text-[18px] font-bold text-ink">
-        {NAME_TXT.q[lang]} <span className="text-[14px] font-medium text-muted">{NAME_TXT.opt[lang]}</span>
+      <label htmlFor="nickname" className="mb-2 flex flex-wrap items-baseline gap-x-2 text-[20px] font-semibold text-ink">
+        {NAME_TXT.q[lang]} <span className="text-[18px] font-normal text-muted">{NAME_TXT.opt[lang]}</span>
       </label>
       <input id="nickname" className={inputCls} value={value} maxLength={30} onChange={(e) => onChange(e.target.value)} placeholder={lang === "hi" ? "जैसे माँ" : "e.g. Maa"} data-testid="nickname-input" />
       <div className="mt-2 flex flex-wrap gap-2">
         {NAME_SUGGEST[lang].map((n) => (
-          <button key={n} type="button" onClick={() => onChange(n)} className={cx("min-h-12 rounded-full px-4 text-[16px] font-semibold ring-1", value === n ? "bg-accent-soft text-brand-900 ring-accent" : "bg-white text-brand-800 ring-line hover:ring-brand-300")}>{n}</button>
+          <button key={n} type="button" onClick={() => onChange(n)} className={cx("min-h-12 rounded-full border-[1.5px] px-5 text-[19px] font-semibold", value === n ? "border-ink bg-ink text-white" : "border-edge text-ink hover:bg-sand")}>{n}</button>
         ))}
       </div>
     </div>
@@ -75,26 +76,27 @@ export function Welcome({ onDone }: { onDone: () => void }) {
   const [name, setName] = useState(getNickname);
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto bg-paper" role="dialog" aria-modal="true" aria-labelledby="welcome-title" data-testid="welcome">
-      <div className="hero-brand px-6 pb-10 pt-[max(40px,env(safe-area-inset-top))] text-center text-white">
-        <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.2 }} className="mx-auto grid h-24 w-24 place-items-center rounded-[28px] bg-white shadow-lift">
-          <LogoMark size={64} />
+      <div className="mx-auto max-w-[440px]">
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.4 }}>
+          <HomeScene className="h-[30dvh] max-h-[300px] min-h-[190px] w-full" />
         </motion.div>
-        <h1 id="welcome-title" className="mt-5 text-[34px] font-bold leading-tight"><span lang="hi">नमस्ते</span> <span className="opacity-60">/</span> Welcome</h1>
-        <p className="mt-2 flex flex-col items-center gap-0.5 text-[18px] text-white/90"><span lang="hi" className="font-semibold">दवा कवच</span><span>DawaShield</span></p>
-      </div>
-      <div className="mx-auto -mt-5 max-w-[440px] px-4 pb-10">
-        <div className="rounded-[24px] bg-white p-4 shadow-lift ring-1 ring-line">
-          <h2 className="mb-3 text-[20px] font-bold text-ink">
+        <div className="px-6 pb-10">
+          <div className="flex items-center gap-3 pt-5">
+            <LogoMark size={52} />
+            <p className="font-serif text-[23px] leading-tight text-ink"><span lang="hi">दवा कवच</span><span className="block text-[19px] text-muted">DawaShield</span></p>
+          </div>
+          <h1 id="welcome-title" className="display mt-4 text-ink"><span lang="hi">नमस्ते</span> <span className="text-muted">/</span> Welcome</h1>
+          <h2 className="mb-3 mt-5 text-[20px] font-semibold text-ink">
             {lang === "hi" ? "अपनी भाषा चुनें" : "Choose your language"}
-            <span className="block text-[18px] font-semibold text-muted">{lang === "hi" ? "Choose language" : "भाषा चुनें"}</span>
+            <span className="block text-[18px] font-normal text-muted">{lang === "hi" ? "Choose language" : "भाषा चुनें"}</span>
           </h2>
           <LanguageTiles />
-          <p className="mt-3 text-[14px] text-muted">{TXT.change[lang]}</p>
+          <p className="mt-3 text-[18px] leading-snug text-muted">{TXT.change[lang]}</p>
+          <div className="mt-6 border-t border-line pt-6">
+            <NameField value={name} onChange={setName} />
+          </div>
+          <Button full className="mt-6" icon={<ArrowRight size={22} />} onClick={() => { setNickname(name); onDone(); }} data-testid="welcome-next">{TXT.next[lang]}</Button>
         </div>
-        <div className="mt-4 rounded-[24px] bg-white p-4 shadow-soft ring-1 ring-line">
-          <NameField value={name} onChange={setName} />
-        </div>
-        <Button full className="mt-5 min-h-16 text-[20px]" icon={<ArrowRight size={22} />} onClick={() => { setNickname(name); onDone(); }} data-testid="welcome-next">{TXT.next[lang]}</Button>
       </div>
     </div>
   );

@@ -16,7 +16,7 @@ export function LanguagePicker({ onPicked, className }: { onPicked?: () => void;
   const { lang } = useApp();
   return (
     <div className={className}>
-      <p className="mb-3 text-[15px] leading-snug text-muted">{TXT.sub[lang]}</p>
+      <p className="mb-4 text-[18px] leading-snug text-muted">{TXT.sub[lang]}</p>
       <LanguageTiles onPicked={onPicked} />
     </div>
   );
@@ -29,7 +29,7 @@ export function LanguageButton() {
   return (
     <>
       <button onClick={() => setOpen(true)} translate="no"
-        className="inline-flex h-12 items-center gap-1.5 rounded-2xl border border-line bg-white px-3 text-[16px] font-bold text-brand-800 shadow-soft"
+        className="inline-flex h-12 items-center gap-1.5 rounded-full border-[1.5px] border-current px-3 text-[18px] font-semibold"
         aria-label={TXT.title[lang]} data-testid="lang-button">
         <Globe size={18} aria-hidden /> {LANG_NAMES[uiLang].native}
       </button>
@@ -45,9 +45,9 @@ export function RegionalFallbackBanner() {
   const { uiLang, regionalFallback, online } = useApp();
   if (!regionalFallback || !isRegional(uiLang)) return null;
   return (
-    <div className="mx-4 mb-2 flex items-start gap-2.5 rounded-2xl border border-brand-200 bg-brand-50 px-4 py-3 text-brand-900" role="status" data-testid="regional-fallback">
+    <div className="mt-2 flex items-start gap-2.5 rounded-2xl border border-edge bg-surface px-4 py-3 text-ink" role="status" data-testid="regional-fallback">
       <WifiOff size={20} className="mt-0.5 shrink-0" aria-hidden />
-      <p className="text-[15px] leading-snug">
+      <p className="text-[18px] leading-snug">
         <b translate="no">{LANG_NAMES[uiLang].native}</b>{" "}
         {online
           ? "का अनुवाद अभी लोड नहीं हुआ, इसलिए हिन्दी दिखा रहे हैं। · Translation not loaded yet, showing Hindi."
@@ -70,7 +70,7 @@ export function RegionalNoVoiceNote() {
   const { uiLang, regionalActive, regionalVoiceOk, muted } = useApp();
   if (!regionalActive || regionalVoiceOk || muted || !NO_VOICE[uiLang]) return null;
   return (
-    <p className="mx-4 mb-2 rounded-xl bg-white/70 px-3 py-2 text-[14px] text-muted" role="note" translate="no" data-testid="regional-no-voice">
+    <p className="mt-2 rounded-2xl bg-surface/90 px-4 py-2 text-[18px] leading-snug text-muted" role="note" translate="no" data-testid="regional-no-voice">
       {NO_VOICE[uiLang]} · Text only
     </p>
   );

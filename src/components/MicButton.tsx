@@ -44,18 +44,22 @@ export function MicButton({
   }
   const g = gesture.current;
   return (
-    <div className="relative grid place-items-center select-none" style={{ width: size + 60, height: size + 60, ...NO_MENU }}>
-      {(listening || holding) && (
+    <div className="relative grid place-items-center select-none" style={{ width: size + 100, height: size + 100, ...NO_MENU }}>
+      {(listening || holding) ? (
         <>
-          <span className="ring-pulse absolute rounded-full bg-accent/35" style={{ width: size, height: size }} aria-hidden />
-          <span className="ring-pulse delay absolute rounded-full bg-accent/25" style={{ width: size, height: size }} aria-hidden />
+          <span className="ring-pulse absolute rounded-full border-2 border-cta" style={{ width: size, height: size }} aria-hidden />
+          <span className="ring-pulse delay absolute rounded-full border-2 border-cta" style={{ width: size, height: size }} aria-hidden />
+        </>
+      ) : (
+        <>
+          <span className="breathe delay absolute rounded-full bg-sand/70" style={{ width: size + 84, height: size + 84 }} aria-hidden />
+          <span className="breathe absolute rounded-full bg-sand" style={{ width: size + 42, height: size + 42 }} aria-hidden />
         </>
       )}
-      {holding && <span className="absolute rounded-full ring-4 ring-accent-strong/60" style={{ width: size + 24, height: size + 24 }} aria-hidden />}
-      <span className="absolute rounded-full bg-accent-soft/80" style={{ width: size + 36, height: size + 36 }} aria-hidden />
+      {holding && <span className="absolute rounded-full ring-4 ring-ink" style={{ width: size + 24, height: size + 24 }} aria-hidden />}
       <motion.button
         type="button"
-        whileTap={{ scale: 0.95 }}
+        whileTap={{ scale: 0.96 }}
         onPointerDown={(e) => {
           if (e.pointerType === "mouse" && e.button !== 0) return;
           g.down(listening);
@@ -70,14 +74,10 @@ export function MicButton({
         aria-label={label}
         aria-pressed={listening}
         data-testid="mic"
-        className={cx(
-          "relative grid place-items-center rounded-full text-white shadow-accent transition-colors",
-          listening ? "mic-glow bg-accent-strong" : "bg-gradient-to-b from-accent to-accent-strong hover:to-brand-700",
-        )}
+        className={cx("relative grid place-items-center rounded-full text-white shadow-rest", listening ? "bg-cta-deep" : "bg-cta hover:bg-cta-deep")}
         style={{ width: size, height: size, ...NO_MENU }}
       >
-        <span className="absolute inset-[6px] rounded-full ring-1 ring-white/25" aria-hidden />
-        {listening ? <Square size={size * 0.28} fill="currentColor" /> : <Mic size={size * 0.38} strokeWidth={2.2} />}
+        {listening ? <Square size={size * 0.26} fill="currentColor" /> : <Mic size={size * 0.36} strokeWidth={1.8} />}
       </motion.button>
     </div>
   );

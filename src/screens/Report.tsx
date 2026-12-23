@@ -17,51 +17,43 @@ export default function Report() {
     level: check?.result.level ?? "",
     month: r ? `${monthLabel(r.month, lang)} (${r.type})` : undefined,
   });
+  const row = "flex min-h-16 items-center gap-4 border-b border-line py-3";
+  const link = "inline-flex min-h-12 items-center gap-2 text-[19px] font-semibold underline underline-offset-4";
   const subject = lang === "hi" ? "संदिग्ध दवा की सूचना" : "Reporting a suspected medicine";
 
   return (
     <Page title={t("reportTitle")}>
-      <p className="mb-4 text-[17px] leading-snug text-muted">{t("reportIntro")}</p>
-      <Card className="p-4">
-        <pre className="whitespace-pre-wrap font-sans text-[16px] leading-relaxed text-ink">{text}</pre>
-        <Button variant="soft" full className="mt-3" icon={copied ? <Check size={20} /> : <Copy size={20} />}
-          onClick={async () => { try { await navigator.clipboard.writeText(text); setCopied(true); } catch { /* ignore */ } }}>
-          {copied ? t("copied") : t("copy")}
-        </Button>
+      <p className="mb-4 text-[20px] leading-snug text-muted">{t("reportIntro")}</p>
+      <Card className="p-5">
+        <pre className="whitespace-pre-wrap font-sans text-[19px] leading-relaxed text-ink [overflow-wrap:anywhere]">{text}</pre>
       </Card>
+      <Button full className="mb-6 mt-4" icon={copied ? <Check size={20} /> : <Copy size={20} />}
+        onClick={async () => { try { await navigator.clipboard.writeText(text); setCopied(true); } catch { /* ignore */ } }}>
+        {copied ? t("copied") : t("copy")}
+      </Button>
 
-      <h2 className="mb-2 mt-6 px-1 text-[18px] font-bold">CDSCO</h2>
-      <div className="grid gap-3">
-        <a href={`mailto:${OFFICIAL.cdscoEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`}>
-          <Card className="flex min-h-[64px] items-center gap-3 px-4 py-3">
-            <Mail className="text-brand-600" />
-            <span className="flex-1"><b className="block text-[17px]">{t("emailCdsco")}</b><span className="text-[15px] text-muted">{OFFICIAL.cdscoEmail}</span></span>
-          </Card>
-        </a>
-        <a href={`tel:${OFFICIAL.cdscoTollFree.replace(/\s/g, "")}`}>
-          <Card className="flex min-h-[64px] items-center gap-3 px-4 py-3">
-            <Phone className="text-brand-600" />
-            <span className="flex-1"><b className="block text-[17px]">{t("callCdsco")}</b><span className="num text-[15px] text-muted">{OFFICIAL.cdscoTollFree}</span></span>
-          </Card>
-        </a>
-        <a href={OFFICIAL.cdscoContactUrl} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 px-1 text-[15px] font-semibold text-brand-700">
-          cdsco.gov.in <ExternalLink size={15} />
-        </a>
-      </div>
+      <h2 className="lead mb-1 border-t border-line pt-5">CDSCO</h2>
+      <a href={`mailto:${OFFICIAL.cdscoEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`} className={row}>
+        <Mail size={24} className="shrink-0 text-muted" />
+        <span className="min-w-0 flex-1"><b className="block text-[20px]">{t("emailCdsco")}</b><span className="text-[18px] text-muted [overflow-wrap:anywhere]">{OFFICIAL.cdscoEmail}</span></span>
+      </a>
+      <a href={`tel:${OFFICIAL.cdscoTollFree.replace(/\s/g, "")}`} className={row}>
+        <Phone size={24} className="shrink-0 text-muted" />
+        <span className="flex-1"><b className="block text-[20px]">{t("callCdsco")}</b><span className="num text-[19px] text-muted">{OFFICIAL.cdscoTollFree}</span></span>
+      </a>
+      <a href={OFFICIAL.cdscoContactUrl} target="_blank" rel="noreferrer" className={link}>
+        cdsco.gov.in <ExternalLink size={17} />
+      </a>
 
-      <h2 className="mb-2 mt-6 px-1 text-[18px] font-bold">{t("pvpi")}</h2>
-      <div className="grid gap-3">
-        <a href={`tel:${OFFICIAL.pvpiHelpline.replace(/\s/g, "")}`}>
-          <Card className="flex min-h-[64px] items-center gap-3 px-4 py-3">
-            <Phone className="text-brand-600" />
-            <span className="flex-1"><b className="block text-[17px]">{t("pvpiCall")}</b><span className="num text-[15px] text-muted">{OFFICIAL.pvpiHelpline} · {lang === "hi" ? "कार्य दिवस, 9–5:30" : "working days, 9–5:30"}</span></span>
-          </Card>
-        </a>
-        <a href={OFFICIAL.pvpiUrl} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 px-1 text-[15px] font-semibold text-brand-700">
-          ipc.gov.in/PvPI <ExternalLink size={15} />
-        </a>
-      </div>
-      <Disclaimer className="mt-6" />
+      <h2 className="lead mb-1 mt-4 border-t border-line pt-5">{t("pvpi")}</h2>
+      <a href={`tel:${OFFICIAL.pvpiHelpline.replace(/\s/g, "")}`} className={row}>
+        <Phone size={24} className="shrink-0 text-muted" />
+        <span className="flex-1"><b className="block text-[20px]">{t("pvpiCall")}</b><span className="num text-[19px] text-muted">{OFFICIAL.pvpiHelpline} · {lang === "hi" ? "कार्य दिवस, 9–5:30" : "working days, 9–5:30"}</span></span>
+      </a>
+      <a href={OFFICIAL.pvpiUrl} target="_blank" rel="noreferrer" className={link}>
+        ipc.gov.in/PvPI <ExternalLink size={17} />
+      </a>
+      <Disclaimer className="mt-4 border-t border-line pt-5" />
     </Page>
   );
 }
