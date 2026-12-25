@@ -152,17 +152,26 @@ export const GREY_NOTE: Record<"company-other-medicine" | "company-batch-unliste
 export const fillNote = (t: string, o: { medicine: string; month: string }) => t.replace("{medicine}", o.medicine).replace("{month}", o.month);
 
 /** "What should I do?": the one action, repeated in large type under every result. */
-export const ACTION: Record<"RED_NSQ" | "RED_SPURIOUS" | "AMBER" | "AMBER_OTHER" | "GREY" | "UNREADABLE", T> = {
+/** Shown when the check could not be done. Never GREY. */
+export const NO_DATA: { word: T; title: T; body: T } = {
+  word: { hi: "जाँच नहीं हो सकी", en: "Could not check" },
+  title: { hi: "अभी जाँच नहीं हो सकी, कृपया दोबारा कोशिश कीजिए।", en: "Could not check right now, please try again." },
+  body: { hi: "सरकारी सूची नहीं मिली या पुरानी है। यह कोई नतीजा नहीं है।", en: "The official list could not be loaded or is old. This is not a result." },
+};
+
+export const ACTION: Record<"NO_DATA" | "RED_NSQ" | "RED_SPURIOUS" | "AMBER" | "AMBER_OTHER" | "GREY" | "UNREADABLE", T> = {
   RED_NSQ: { hi: "अगली खुराक से पहले डॉक्टर या केमिस्ट से बात कीजिए।", en: "Talk to your doctor or chemist before your next dose." },
   RED_SPURIOUS: { hi: "इसे इस्तेमाल न करें। पत्ता और बिल रखें, और केमिस्ट को दिखाइए।", en: "Don't use it. Keep the strip and bill, and show them to your chemist." },
   AMBER: { hi: "अगली खुराक से पहले यह पत्ता केमिस्ट को दिखाइए।", en: "Show this strip to your chemist before your next dose." },
   AMBER_OTHER: { hi: "पत्ते पर बैच नंबर ध्यान से मिलाइए, और केमिस्ट से पूछिए।", en: "Check the batch number on the strip carefully, and ask your chemist." },
   GREY: { hi: "समाप्ति तिथि देखिए, और दवा लाइसेंस वाले केमिस्ट से बिल के साथ ही खरीदिए।", en: "Check the expiry date, and buy medicines only from a licensed chemist, with a bill." },
+  NO_DATA: { hi: "इंटरनेट चालू करके दोबारा कोशिश कीजिए।", en: "Connect to the internet and try again." },
   UNREADABLE: { hi: "बटनों से बैच नंबर डालिए, या साफ़ फ़ोटो लीजिए।", en: "Type the batch number, or take a clearer photo." },
 };
 export function actionKey(level: string, reason: string, type?: "NSQ" | "SPURIOUS"): keyof typeof ACTION {
   if (level === "RED") return type === "SPURIOUS" ? "RED_SPURIOUS" : "RED_NSQ";
   if (level === "AMBER") return amberKind(reason) === "other" ? "AMBER_OTHER" : "AMBER";
+  if (reason === "no-data") return "NO_DATA";
   if (level === "UNREADABLE") return "UNREADABLE";
   return "GREY";
 }
@@ -177,6 +186,7 @@ export const INFO_TOOL: T = {
 export function spokenClip(level: string, reason: string, type?: "NSQ" | "SPURIOUS"): string {
   if (level === "RED") return type === "SPURIOUS" ? "red_spurious" : "red_nsq";
   if (level === "AMBER") return AMBER_REASON[reason] ? `amber_${reason.replace(/-/g, "_")}` : "amber";
+  if (reason === "no-data") return "error";
   if (level === "UNREADABLE") return "unreadable";
   if (reason === "company-other-medicine") return "grey_company";
   return "grey";

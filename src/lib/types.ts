@@ -68,6 +68,7 @@ export type MatchReason =
   | "name-no-batch" // AMBER: no batch given, medicine has alerts
   | "company-other-medicine" // GREY + note: same company, different medicine (the Dolo case)
   | "company-batch-unlisted" // GREY + note: same company, medicine not given, batch not listed
+  | "no-data" // COULD NOT CHECK: no official list on the phone, or too old to say "no alert"
   | "unreadable" // CAN'T READ: photo / voice confidence too low
   | "none";
 

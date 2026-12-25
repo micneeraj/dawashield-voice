@@ -1,0 +1,35 @@
+name: Watchdog, is the live data fresh
+
+# Only reads the live site's data date. Independent of the download and publish jobs,
+# so it still speaks up if the PC is off or a job stops running.
+on:
+  schedule:
+    - cron: "30 6 * * *" # 12:00 IST
+  workflow_dispatch:
+
+permissions:
+  issues: write
+
+jobs:
+  fresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fail if the live data is more than 3 days old
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          checked=$(curl -fsS -m 60 "https://dawashield-hybrid-3023.web.app/data/meta.json?t=$(date +%s)" | jq -r .lastChecked || true)
+          today=$(TZ=Asia/Kolkata date +%F)
+          if [ -n "$checked" ] && [ "$checked" != "null" ]; then
+            age=$(( ($(date -d "$today" +%s) - $(date -d "$checked" +%s)) / 86400 ))
+          else
+            age=999
+          fi
+          echo "Live data last checked: ${checked:-unreadable} ($age days ago)"
+          [ "$age" -le 3 ] && exit 0
+          title="Live data is out of date"
+          body="@micneeraj https://dawashield-hybrid-3023.web.app last checked CDSCO on ${checked:-an unreadable date} ($age days ago). Turn on the PC that runs the daily refresh."
+          open=$(gh issue list -R "$GITHUB_REPOSITORY" --state open --search "$title in:title" --json number --jq '.[0].number')
+          if [ -n "$open" ]; then gh issue comment "$open" -R "$GITHUB_REPOSITORY" --body "$body"; else gh issue create -R "$GITHUB_REPOSITORY" --title "$title" --body "$body"; fi
+          exit 1

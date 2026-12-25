@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { AlertOctagon, CalendarClock, CheckCircle2, ChevronRight, Plus, RefreshCw, Trash2 } from "lucide-react";
+import { AlertOctagon, CalendarClock, CheckCircle2, ChevronRight, Plus, RefreshCw, Trash2, Info } from "lucide-react";
+import { shownCheck } from "../lib/freshness";
 import { useApp } from "../state";
 import { Button, Disclaimer, LevelPill, Page, cx } from "../components/ui";
 import { EmptyShelf } from "../components/HomeScene";
@@ -9,7 +10,7 @@ import { expiryStatus, formatExpiry } from "../lib/expiry";
 import { recheckCabinet } from "../lib/sync";
 import { dateLabel, monthLabel } from "../lib/format";
 import { cabinetSummary } from "../lib/cabinet";
-import { DISPOSAL, EXPIRY, OFFICIAL, RESULT } from "../content/messages";
+import { DISPOSAL, EXPIRY, OFFICIAL, NO_DATA, RESULT } from "../content/messages";
 import { useRunCheck } from "../useCheck";
 import { syncMeds } from "../lib/cloud";
 import { PushOffer } from "../components/PushOffer";
@@ -53,7 +54,7 @@ export default function Cabinet() {
 
   const sum = cabinetSummary(items);
   // Flagged medicines come first: red, then amber, then the rest (newest first within each).
-  const rank = (i: CabinetItem) => ({ RED: 0, AMBER: 1, UNREADABLE: 2, GREY: 3 })[i.lastCheck?.level ?? "GREY"];
+  const rank = (i: CabinetItem) => ({ RED: 0, AMBER: 1, UNREADABLE: 2, GREY: 3 })[shownCheck(i.lastCheck, dataset?.meta).level];
   const sorted = [...items].sort((a, b) => rank(a) - rank(b));
   const anyExpired = items.some((i) => expiryStatus(i.expiry) === "expired");
   const open = (it: CabinetItem) => runCheck({ name: it.name, batch: it.batch, manufacturer: it.manufacturer, expiry: it.expiry, who: it.who }, it.id);
@@ -73,17 +74,18 @@ export default function Cabinet() {
   }
 
   const bannerRed = sum.flagged.length > 0;
+  const unchecked = !bannerRed && items.some((i) => shownCheck(i.lastCheck, dataset?.meta).reason === "no-data");
   return (
     <Page title={t("cabinet")} onBack={() => go({ name: "home" })}>
       {/* Banner */}
       {items.length > 0 && (
         <div className={cx("mb-5 flex items-start gap-3", bannerRed ? "rounded-[24px] border border-red-line bg-red-soft p-4" : "border-y border-line py-4")} data-testid="cabinet-banner" data-state={bannerRed ? "flagged" : "clear"}>
-          {bannerRed ? <AlertOctagon size={28} className="mt-0.5 shrink-0 text-red-ink" /> : <CheckCircle2 size={28} className="mt-0.5 shrink-0 text-muted" />}
+          {bannerRed ? <AlertOctagon size={28} className="mt-0.5 shrink-0 text-red-ink" /> : unchecked ? <Info size={28} className="mt-0.5 shrink-0 text-muted" /> : <CheckCircle2 size={28} className="mt-0.5 shrink-0 text-muted" />}
           <div>
             <p className={cx("text-[20px] font-bold leading-snug", bannerRed ? "text-red-ink" : "text-ink")}>
               {bannerRed
                 ? sum.newlyFlagged.length ? TXT.flaggedSince[lang](sum.newlyFlagged.length) : TXT.flagged[lang](sum.flagged.length)
-                : TXT.allClear[lang](monthLabel(dataset?.meta.latestMonth, lang))}
+                : unchecked ? NO_DATA.title[lang] : TXT.allClear[lang](monthLabel(dataset?.meta.latestMonth, lang))}
             </p>
             <p className="mt-1 text-[18px] text-muted">{t("lastChecked")}: {dateLabel(sum.lastCheckAt, lang)}</p>
           </div>
@@ -103,14 +105,15 @@ export default function Cabinet() {
         </div>
         <ul className="mt-3">
           {sorted.map((it, i) => {
-            const level = it.lastCheck?.level ?? "GREY";
+            const shown = shownCheck(it.lastCheck, dataset?.meta);
+            const level = shown.level;
             return (
               <motion.li key={it.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04, duration: 0.25 }} className="border-t border-line py-4">
                 <button type="button" className="flex w-full items-start gap-3 text-left" onClick={() => open(it)}>
                   <span className="min-w-0 flex-1">
                     <span className="flex flex-wrap items-center gap-2">
-                      <LevelPill level={level} label={RESULT[level].word[lang]} />
-                      {it.changedAt && level !== "GREY" && <span className="rounded-full bg-red-ink px-3 py-0.5 text-[18px] font-bold text-white">{t("changed")}</span>}
+                      <LevelPill level={level} label={(shown.reason === "no-data" ? NO_DATA : RESULT[level]).word[lang]} />
+                      {it.changedAt && (level === "RED" || level === "AMBER") && <span className="rounded-full bg-red-ink px-3 py-0.5 text-[18px] font-bold text-white">{t("changed")}</span>}
                     </span>
                     <span className="mt-2 block text-[23px] font-bold leading-tight [overflow-wrap:anywhere]">{it.name}</span>
                     <span className="block text-[18px] text-muted">{it.who || TXT.family[lang]}</span>

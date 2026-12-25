@@ -10,7 +10,7 @@ export interface CabinetSummary {
 }
 
 export function cabinetSummary(items: CabinetItem[], now = new Date()): CabinetSummary {
-  const flagged = items.filter((i) => i.lastCheck && i.lastCheck.level !== "GREY");
+  const flagged = items.filter((i) => i.lastCheck?.level === "RED" || i.lastCheck?.level === "AMBER");
   const newlyFlagged = flagged.filter((i) => !!i.changedAt);
   const expiring = items.filter((i) => ["soon", "expired"].includes(expiryStatus(i.expiry, now)));
   const times = items.map((i) => i.lastCheck?.at).filter((x): x is string => !!x).sort();

@@ -73,6 +73,8 @@ function bestCompany(input: string | undefined, rs: AlertRecord[]): CompanyMatch
 
 export function matchMedicine(input: MatchInput, records: AlertRecord[]): MatchResult {
   if (input.unreadable) return { level: "UNREADABLE", reason: "unreadable", records: [] };
+  // No official list on this phone: we cannot check. Never GREY.
+  if (!records.length) return { level: "UNREADABLE", reason: "no-data", records: [] };
 
   const batch = normalizeBatch(input.batch);
   const hasCompany = !!companyKey(input.manufacturer);

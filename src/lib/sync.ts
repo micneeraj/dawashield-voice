@@ -1,6 +1,7 @@
 // Dataset sync + cabinet re-check. All matching happens on the device.
 import { db, type CabinetItem } from "./db";
 import { matchMedicine } from "./match";
+import { gate } from "./freshness";
 import { expiryStatus, reminderDate } from "./expiry";
 import type { AlertRecord, DatasetMeta } from "./types";
 
@@ -87,15 +88,17 @@ export async function recheckCabinet(ds: Dataset, force = false): Promise<Cabine
   const changed: CabinetItem[] = [];
   const now = new Date().toISOString();
   for (const it of items) {
-    const stale = !it.lastCheck || it.lastCheck.version !== ds.meta.version ||
+    const stale = !it.lastCheck || it.lastCheck.reason === "no-data" || it.lastCheck.version !== ds.meta.version ||
       Date.now() - Date.parse(it.lastCheck.at) > 30 * 86_400_000; // monthly re-check
     if (!force && !stale) continue;
-    const r = matchMedicine({ name: it.name, batch: it.batch, manufacturer: it.manufacturer }, ds.records);
+    const r = gate(matchMedicine({ name: it.name, batch: it.batch, manufacturer: it.manufacturer }, ds.records), ds.meta);
+    // A check that could not be done never replaces a real alert already on screen.
+    if (r.reason === "no-data" && (it.lastCheck?.level === "RED" || it.lastCheck?.level === "AMBER")) continue;
     const prev = it.lastCheck?.level;
     it.lastCheck = { level: r.level, reason: r.reason, recordIds: r.records.map((x) => x.id), version: ds.meta.version, at: now };
     if (prev && prev !== r.level) {
       it.changedAt = now;
-      if (r.level !== "GREY") changed.push(it);
+      if (r.level === "RED" || r.level === "AMBER") changed.push(it);
     }
     await db.cabinet.put(it);
   }

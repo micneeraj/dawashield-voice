@@ -20,7 +20,7 @@ export default function Home() {
   const now = new Date();
   useEffect(() => { db.cabinet.toArray().then(setItems); }, [cabinetVersion]);
 
-  const alerts = items.filter((i) => i.lastCheck && i.lastCheck.level !== "GREY").length;
+  const alerts = items.filter((i) => i.lastCheck?.level === "RED" || i.lastCheck?.level === "AMBER").length;
   const expiring = items.filter((i) => ["soon", "expired"].includes(expiryStatus(i.expiry))).length;
   const startVoice = () => { void say("welcome"); go({ name: "voice" }); };
   const quiet = "flex min-h-14 items-center justify-center gap-2 rounded-full border-[1.5px] border-edge px-3 text-center text-[19px] font-semibold leading-tight text-ink hover:bg-sand active:scale-[0.98]";

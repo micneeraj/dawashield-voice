@@ -9,7 +9,7 @@ import { Button, LEVEL_STYLE, cx } from "./ui";
 import { TopBar } from "./TopBar";
 import { RecordCard } from "./RecordCard";
 import { BatchKeypad } from "./Keypad";
-import { ACTION, AMBER_REASON, AMBER_TITLE, GREY_NOTE, INFO_TOOL, RED_TYPE, RESULT, actionKey, amberKind, fillNote } from "../content/messages";
+import { ACTION, AMBER_REASON, AMBER_TITLE, GREY_NOTE, INFO_TOOL, NO_DATA, RED_TYPE, RESULT, actionKey, amberKind, fillNote } from "../content/messages";
 import { dateLabel, monthLabel, nextUpdateExpected } from "../lib/format";
 import { useRunCheck } from "../useCheck";
 import { displayName } from "../lib/displayName";
@@ -24,6 +24,7 @@ const L = {
   keypad: { hi: "बटनों से बैच नंबर डालें", en: "Type batch on keypad" },
   retake: { hi: "दोबारा फ़ोटो लें", en: "Retake photo" },
   type: { hi: "प्रकार", en: "Type" },
+  retry: { hi: "दोबारा कोशिश करें", en: "Try again" },
 };
 
 /** "Official data checked up to <month>" + "Next update expected: <date>", on every result. */
@@ -47,7 +48,7 @@ export function ResultHeadline({ check, onBack, medicine, action }: { check: Che
   const level = result.level;
   const s = LEVEL_STYLE[level];
   const Icon = s.icon;
-  const msg = RESULT[level];
+  const msg = result.reason === "no-data" ? NO_DATA : RESULT[level];
   const top = result.records[0];
   const title = level === "AMBER" ? AMBER_TITLE[amberKind(result.reason)][lang] : msg.title[lang];
   const type = level === "RED" && top ? RED_TYPE[top.type] : null;
@@ -141,6 +142,9 @@ export function UnreadableActions({ check }: { check: CheckState }) {
   const { lang, go } = useApp();
   const runCheck = useRunCheck();
   const [keypad, setKeypad] = useState(false);
+  if (check.result.reason === "no-data") {
+    return <Button full onClick={() => runCheck(check.input)} data-testid="retry-check">{L.retry[lang]}</Button>;
+  }
   return (
     <div className="grid gap-3" data-testid="unreadable-actions">
       <Button full icon={<Grid3x3 size={22} />} onClick={() => setKeypad(true)} data-testid="unreadable-keypad">{L.keypad[lang]}</Button>
