@@ -21,12 +21,12 @@ export function Privacy() {
     <Page title={t("privacy")}>
       <div>
         <Item icon={<Mic size={22} />} title={hi ? "आवाज़" : "Voice"}>
-          {hi ? "हिन्दी/अंग्रेज़ी में ब्राउज़र आवाज़ को शब्दों में बदलता है; भाषा-पैक होने पर यह फ़ोन पर ही होता है। अन्य भाषाओं में (या जब ब्राउज़र यह न कर सके) 8 सेकंड तक की आवाज़ एक बार Google Gemini को केवल शब्दों में लिखने के लिए भेजी जाती है। आवाज़ कहीं सेव नहीं होती।"
-              : "In Hindi / English the browser turns your voice into text; with the language pack this happens on the phone. In other languages (or when the browser cannot), up to 8 seconds of audio is sent once to Google Gemini only to write it as text. Your voice is never stored."}
+          {hi ? "आपका फ़ोन या ब्राउज़र बोली को शब्दों में बदलता है, और भाषा-पैक न हो तो आवाज़ Google या Apple को भेज सकता है। वह न कर सके तो 8 सेकंड तक की आवाज़ Google Gemini को भेजी जाती है। इंटरनेट होने पर आपके शब्द, और नतीजे पर पूछा गया सवाल, भी Gemini को जाते हैं। यह Google की मुफ़्त सेवा है: Google भेजी गई चीज़ रख सकता है, अपने उत्पाद बेहतर करने में लगा सकता है, और उसके लोग उसे देख-सुन सकते हैं। यह ऐप आपकी आवाज़ सेव नहीं करता। नाम या कोई निजी बात न बोलें।"
+              : "Your phone or browser turns speech into text, and may send the sound to Google or Apple unless the offline language pack is installed. If it cannot, up to 8 seconds of audio is sent to Google Gemini. When online, the words, and any question you ask about a result, also go to Gemini. This is Google's free service: Google may keep what is sent, use it to improve its products, and people may review it. This app does not save your voice. Do not say names or anything private."}
         </Item>
         <Item icon={<Camera size={22} />} title={hi ? "फ़ोटो" : "Photos"}>
-          {hi ? "फ़ोटो सेव नहीं होती। इंटरनेट होने पर सिर्फ़ वही एक फ़ोटो लेबल पढ़ने के लिए Google Gemini (Firebase AI Logic) को भेजी जाती है। बिना इंटरनेट फ़ोटो फ़ोन पर ही पढ़ी जाती है।"
-              : "Photos are never stored. When online, only that single photo is sent to Google Gemini (Firebase AI Logic) to read the label. Offline, it is read on the phone."}
+          {hi ? "यह ऐप फ़ोटो सेव नहीं करता। इंटरनेट होने पर फ़ोटो लेबल पढ़ने के लिए Google Gemini को भेजी जाती है। इस मुफ़्त सेवा पर Google उसे रख सकता है, अपने उत्पाद बेहतर करने में लगा सकता है, और उसके लोग उसे देख सकते हैं। सिर्फ़ दवा की फ़ोटो लें, पर्ची या नाम की नहीं। बिना इंटरनेट फ़ोटो कहीं नहीं भेजी जाती।"
+              : "This app does not save photos. When online, the photo is sent to Google Gemini to read the label. On this free service Google may keep it, use it to improve its products, and people may review it. Photograph only the medicine, not a prescription or a name. Offline, the photo is not sent anywhere."}
         </Item>
         <Item icon={<Database size={22} />} title={hi ? "दवा पेटी और परिवार" : "Cabinet and family"}>
           {hi ? "आपकी दवाएँ और परिवार के नंबर इसी फ़ोन में रहते हैं। कोई खाता, नाम या फ़ोन नंबर नहीं माँगा जाता।"
