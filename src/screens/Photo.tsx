@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { lookAlikes } from "../lib/match";
 import { motion } from "framer-motion";
 import { AlertTriangle, Camera, CheckCircle2, Grid3x3, ImagePlus, ImageUp, Lightbulb, RotateCcw, ScanLine } from "lucide-react";
 import { useApp } from "../state";
@@ -218,7 +219,9 @@ export default function Photo() {
             const f = reading?.[k] ?? {};
             const ask = k === "expiry" && expAsk;
             const spokenBatchCheck = !!spoken && k === "batch" && !edited.batch;
-            const warn = ask || spokenBatchCheck || (!spoken && !edited[k] && !(k === "expiry" && expiryOk) && (needsCheck(f) || !form[k]));
+            // Look-alike characters: always ask for them to be checked, however the batch was read.
+            const confusable = k === "batch" && !edited.batch ? lookAlikes(form.batch) : [];
+            const warn = ask || spokenBatchCheck || confusable.length > 0 || (!spoken && !edited[k] && !(k === "expiry" && expiryOk) && (needsCheck(f) || !form[k]));
             const big = k === "batch" || k === "expiry";
             return (
               <div key={k} className={cx("border-t py-4", warn ? "border-t-[3px] border-ink" : "border-line")} data-testid={`field-${k}`} data-uncertain={warn ? "1" : "0"}>
@@ -246,9 +249,9 @@ export default function Photo() {
                     {SOURCE[lang]}: <span className="font-medium text-ink">{f.source ? `“${f.source}”` : NOT_FOUND[lang]}</span>
                   </p>
                 )}
-                {spokenBatchCheck && spoken.ambiguous.length > 0 && (
+                {confusable.length > 0 && (
                   <p className="mt-1 text-[19px] font-semibold leading-snug text-ink" data-testid="batch-ambiguous">
-                    {CHECK_CHARS[lang]}: <span className="num">{spoken.ambiguous.map((a) => a.char).join(" ")}</span>
+                    {CHECK_CHARS[lang]}: <span className="num">{confusable.join(" ")}</span>
                   </p>
                 )}
                 {warn && <p className="mt-1 text-[19px] font-semibold leading-snug text-ink" data-testid={ask ? "expiry-check" : undefined}>{ask ? EXPIRY_CHECK[lang] : spokenBatchCheck ? CHECK_ON_STRIP[lang] : big && f.value ? PLEASE_CONFIRM[lang] : CHECK_ON_STRIP[lang]}</p>}

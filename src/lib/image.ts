@@ -6,6 +6,8 @@ import { autoCropBox, enhanceGray, toGray } from "./enhance";
 export const MIN_LONG_SIDE = 2000; // never downscale below this
 export const MAX_LONG_SIDE = 3072; // only very large photos are reduced, to this
 export const JPEG_QUALITY = 0.92;
+/** Long side of the image sent for the first, fast reads: read as well as full size on the sample strips. */
+export const FAST_SIDE = 1600;
 export const SMALL_BOX = 0.35; // box narrower/shorter than 35% of the image -> crop + zoom
 export const CROP_TARGET = 2000; // long side of the zoomed crop
 
@@ -50,6 +52,8 @@ async function toJpeg(bmp: ImageBitmap, sx: number, sy: number, sw: number, sh: 
 export interface PreparedPhoto {
   /** Colour photo, background auto-cropped. Used for the full read. */
   full: Blob;
+  /** The same, shrunk to FAST_SIDE. */
+  fast(): Promise<Blob>;
   /** Zoomed crop of the B.No / EXP area, enhanced (grayscale, glare reduction, CLAHE, sharpen). */
   crop(box: Box): Promise<Blob>;
   /** The whole label area enhanced, for a second-opinion read of small or shiny text. */
@@ -92,7 +96,7 @@ export async function preparePhoto(file: Blob): Promise<PreparedPhoto> {
   try {
     bmp = await createImageBitmap(file, { imageOrientation: "from-image" });
   } catch {
-    return { full: file, crop: async () => file, enhanced: async () => file };
+    return { full: file, fast: async () => file, crop: async () => file, enhanced: async () => file };
   }
   const area = labelArea(bmp);
   const cropped = area.w < bmp.width * 0.95 || area.h < bmp.height * 0.95;
@@ -100,6 +104,7 @@ export async function preparePhoto(file: Blob): Promise<PreparedPhoto> {
   const full = !cropped && s === 1 && file.type === "image/jpeg" ? file : await toJpeg(bmp, area.x, area.y, area.w, area.h, s);
   return {
     full,
+    fast: () => toJpeg(bmp, area.x, area.y, area.w, area.h, Math.min(s, FAST_SIDE / Math.max(area.w, area.h))),
     crop: (box) => {
       // Box coordinates refer to the (auto-cropped) full image.
       const r = cropRect(box, area.w, area.h);

@@ -41,6 +41,11 @@ export function ocrKey(batch: string): string {
   return batch.replace(/O/g, "0").replace(/[IL]/g, "1").replace(/S/g, "5").replace(/B/g, "8").replace(/Z/g, "2");
 }
 
+/** The characters in a batch that are easy to mistake for others: the person checks these. */
+export function lookAlikes(batch: string): string[] {
+  return [...new Set([...normalizeBatch(batch)].filter((c) => "O0I1B8S5".includes(c)))];
+}
+
 /** Generic names behind a medicine name: "Dolo 650" -> ["PARACETAMOL"]. */
 function generics(name?: string): string[] {
   return nameTokens(name).map((w) => BRAND_GENERIC[w]).filter((g): g is string => !!g);
@@ -120,6 +125,14 @@ export function matchMedicine(input: MatchInput, records: AlertRecord[]): MatchR
   } else if (hasName) {
     const byName = records.filter((r) => sameMedicine(input.name, r));
     if (byName.length) return { level: "AMBER", reason: "name-no-batch", records: byName };
+  }
+
+  // ---- 2b. A look-alike version of this batch is flagged ----
+  // Whatever name or company came with it, a list entry that differs only by look-alike characters is never GREY.
+  if (batch) {
+    const key = ocrKey(batch);
+    const twins = records.filter((r) => r.batchNorm && ocrKey(r.batchNorm) === key);
+    if (twins.length) return { level: "AMBER", reason: "near-batch", records: twins };
   }
 
   // ---- 3. Same company, batch not listed ----

@@ -314,6 +314,10 @@ export const VOICE = {
 } as const;
 
 export const ERRORS = {
+  photoLimit: {
+    hi: "फ़ोटो पढ़ने की आज की मुफ़्त सीमा अभी पूरी हो गई है। बैच नंबर लिखिए। यह कोई नतीजा नहीं है।",
+    en: "Photo reading has reached its free limit for now. Type the batch number instead. This is not a result.",
+  },
   noCamera: { hi: "कैमरा नहीं खुल सका। गैलरी से फ़ोटो चुनिए।", en: "Could not open the camera. Please choose a photo from the gallery." },
   photoUnreadable: {
     hi: "फ़ोटो साफ़ नहीं पढ़ी गई। रोशनी में, पास से दोबारा फ़ोटो लीजिए, या बैच नंबर लिखिए।",

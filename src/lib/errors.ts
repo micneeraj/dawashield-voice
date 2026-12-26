@@ -1,6 +1,6 @@
 // Maps raw mic / camera / network / parsing failures to one pre-written message
 // key and the recovery actions to offer. Plain code; messages live in messages.ts.
-export type ErrorKey = "micDenied" | "micNoSpeech" | "micNetwork" | "micUnavailable" | "cameraDenied" | "network" | "photoUnreadable" | "closerPhoto" | "aiUnavailable" | "timeout" | "onDeviceUnavailable";
+export type ErrorKey = "micDenied" | "micNoSpeech" | "micNetwork" | "micUnavailable" | "cameraDenied" | "network" | "photoUnreadable" | "closerPhoto" | "aiUnavailable" | "timeout" | "onDeviceUnavailable" | "photoLimit";
 export type Recovery = "retry" | "type" | "closer" | "gallery";
 
 export function speechErrorKey(code?: string): ErrorKey {
@@ -20,6 +20,7 @@ export function photoErrorKey(e: unknown, online = typeof navigator === "undefin
   // Our own markers first: an offline photo never reaches the "no internet" wording unless the browser is really offline
   // and the on-device model failed for some other reason.
   if (m.includes("on-device-unavailable")) return "onDeviceUnavailable";
+  if (m.includes("photo-limit")) return "photoLimit";
   if (m.includes("on-device-failed")) return "photoUnreadable";
   if (m.includes("closer-photo")) return "closerPhoto";
   if (m.includes("timeout")) return "timeout";
@@ -41,4 +42,5 @@ export const RECOVERY: Record<ErrorKey, Recovery[]> = {
   aiUnavailable: ["retry", "type"],
   timeout: ["retry", "type"],
   onDeviceUnavailable: ["type"],
+  photoLimit: ["type"],
 };

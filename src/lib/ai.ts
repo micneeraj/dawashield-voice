@@ -3,6 +3,7 @@
 //   - reads the text printed on a strip photo,
 //   - explains an official record in simple words / answers follow-up questions.
 // AI never decides a result colour and never writes a safety message.
+import { RETRY_READ_MS, settleFast, within } from "./settle";
 import { getGenerativeModel, ThinkingLevel, InferenceMode, type ChatSession } from "firebase/ai";
 import { ai, CLOUD_MODEL, TRANSCRIBE_MODEL } from "./firebase";
 import { parseCandidates } from "./json";
@@ -164,6 +165,15 @@ export const LABEL_PROMPT =
   'Reply ONLY with JSON: {"name":{"value":"","source":"","confidence":0},"manufacturer":{...},"batch":{...},"expiry":{...},"mfd":{...},' +
   '"image_quality":"ok","batch_expiry_box":[0,0,0,0]}';
 
+export const FAST_LABEL_PROMPT =
+  "Photo of an Indian medicine strip, box or bottle. Text may be sideways or tilted. Copy printed text exactly, character by character. Never guess.\n" +
+  '- batch: only the text right after "B.No", "Batch" or "Lot". Never the licence number, MRP, barcode or a date. ' +
+  "Look closely at O and 0, I and 1, B and 8, S and 5, Z and 2. If any character is hidden, blurred or uncertain, return null.\n" +
+  '- expiry: only the date after "EXP" / "Expiry" / "Use before". mfd: the date after "MFD" / "MFG".\n' +
+  '- manufacturer: the company after "Mfd. by" / "Mkd. by". name: the medicine name and strength.\n' +
+  '- image_quality: "ok", "blurry" or "too_small" (batch or expiry not readable with certainty).\n' +
+  'Reply only with JSON: {"name":"","manufacturer":"","batch":{"value":"","source":"","confidence":0},"expiry":{"value":"","source":"","confidence":0},"mfd":{"value":"","source":""},"image_quality":"ok"}. Use null for anything not clearly visible.';
+
 export const CROP_NOTE =
   "This image is a zoomed crop of the batch / expiry area of the same strip. Read B.No, EXP and MFD from it character by character.\n";
 
@@ -172,6 +182,53 @@ export const ENHANCED_NOTE =
 
 export class CloserPhotoNeeded extends Error {
   constructor() { super("closer-photo-needed"); }
+}
+
+/** Free-plan photo readers: 500 requests a day each (the old model allowed 20). Each photo uses one of each. */
+export const PHOTO_MODELS = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"] as const;
+
+/** The free daily or per-minute limit was reached: say so and offer typing. Never a result. */
+export class PhotoLimit extends Error {
+  constructor() { super("photo-limit"); }
+}
+export const isLimit = (e: unknown): boolean => /\b429\b|quota|resource.?exhausted|rate.?limit/i.test(String((e as Error)?.message ?? e));
+
+async function cloudRead(name: string, image: Blob, prompt: string, task: AiStep["task"]): Promise<StripRead> {
+  const m = getGenerativeModel(ai, { model: name, generationConfig: { temperature: 0, responseMimeType: "application/json", thinkingConfig: { thinkingLevel: ThinkingLevel.MINIMAL } } });
+  const t0 = performance.now();
+  const res = await m.generateContent([prompt, await filePart(image)]);
+  trace.push({ task, source: "cloud", ms: Math.round(performance.now() - t0) });
+  const value = parseStripRead(res.response.text());
+  if (!value) throw new Error("unreadable-model-output");
+  return value;
+}
+
+/** Cloud: both models read the small image at the same time and are compared field by field.
+ *  Only when neither saw a batch is the full-size, glare-reduced image read once more. */
+async function readCloud(file: Blob): Promise<AiText<LabelReading>> {
+  const t0 = performance.now();
+  const photo = await preparePhoto(file);
+  const small = await photo.fast();
+  const done = await settleFast(PHOTO_MODELS.map((n) => cloudRead(n, small, FAST_LABEL_PROMPT, "photo-full")));
+  const ok = done.flatMap((d) => (d.status === "fulfilled" ? [d.value] : []));
+  if (!ok.length) {
+    const why = done.map((d) => (d as PromiseRejectedResult).reason);
+    if (why.some(isLimit)) throw new PhotoLimit();
+    throw why[0];
+  }
+  const first = done[0].status === "fulfilled" ? done[0].value : null;
+  const second = done[1].status === "fulfilled" ? done[1].value : null;
+  const worst = ok.some((r) => r.quality === "blurry") ? "blurry" : ok.some((r) => r.quality === "too_small") ? "too_small" : "ok";
+  let s: { reading: LabelReading | null; quality: StripRead["quality"] } = { reading: compareReads(first?.reading ?? null, second?.reading ?? null), quality: worst };
+  if (!s.reading?.batch.value && worst !== "blurry") {
+    try {
+      const again = await within(cloudRead(PHOTO_MODELS[0], await photo.enhanced(), ENHANCED_NOTE + FAST_LABEL_PROMPT, "photo-enhanced"), RETRY_READ_MS);
+      // A batch seen by only one read is shown as "please check".
+      if (again.reading?.batch.value) s = { reading: mergeLabels(s.reading, { ...again.reading, batch: { ...again.reading.batch, uncertain: true } }), quality: again.quality };
+    } catch { /* keep the first reads */ }
+  }
+  if (needsCloserPhoto(s)) throw new CloserPhotoNeeded();
+  return { value: s.reading!, source: "cloud", ms: Math.round(performance.now() - t0) };
 }
 
 /** Reads of one image. Cloud: two independent reads compared field by field.
@@ -233,10 +290,10 @@ export async function readStrip(file: Blob): Promise<AiText<LabelReading>> {
   const route = photoRoute(navigator.onLine, nano);
   if (route === "cloud") {
     try {
-      return await readWith(InferenceMode.ONLY_IN_CLOUD, file);
+      return await readCloud(file);
     } catch (e) {
       if (e instanceof CloserPhotoNeeded) throw e;
-      if (afterCloudFailure(nano) === "rethrow") throw e;
+      if (afterCloudFailure(nano) === "rethrow") throw e; // includes the free-limit message
       /* Nano is available here: fall back to it below */
     }
   }
